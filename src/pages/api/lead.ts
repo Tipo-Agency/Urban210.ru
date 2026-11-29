@@ -20,6 +20,11 @@ function limited(ip: string) {
 const env = (k: string) => process.env[k] || '';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+// sessionId Calltouch: только цифры (браузер мог прислать число или строку). Иначе пусто, заявка уходит без него.
+const ctSessionId = (v: unknown) => {
+  const s = typeof v === 'number' && Number.isFinite(v) ? String(v) : str(v, 60);
+  return /^\d{1,30}$/.test(s) ? s : '';
+};
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
 
 type Lead = { name: string; phone: string; goal: string; block: string; page: string; url: string; ctSession: string; attribution: Record<string, string> };
@@ -132,7 +137,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       if (s) attribution[k.slice(0, 40)] = s;
     }
   }
-  const lead: Lead = { name, phone, goal: str(body.goal, 60) || 'Заявка с сайта', block: str(body.block, 40), page: str(body.page, 200), url: str(body.url, 300), ctSession: str(body.ctSession, 60), attribution };
+  const lead: Lead = { name, phone, goal: str(body.goal, 60) || 'Заявка с сайта', block: str(body.block, 40), page: str(body.page, 200), url: str(body.url, 300), ctSession: ctSessionId(body.ctSession), attribution };
 
   const results = await Promise.allSettled([sendCalltouch(lead), sendTelegram(lead), sendWebhook(lead)]);
   const delivered = results.some((r) => r.status === 'fulfilled' && r.value === true);

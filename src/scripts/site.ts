@@ -5,7 +5,42 @@ declare global {
   interface Window {
     ym?: (id: number, method: string, ...args: unknown[]) => void;
     call_value?: string;
+    ct?: (method: string, modId: string) => unknown;
   }
+}
+
+// Сессия Calltouch для источника заявки: ct('calltracking_params', mod_id), затем кука _ct_session_id.
+// Скрипт Calltouch грузится после load с задержкой, поэтому ждём до ~1.5 с. Нет сессии — заявка уходит без неё.
+function ctSessionFromParams(params: unknown): string {
+  const list = Array.isArray(params) ? params : [params];
+  for (const p of list) {
+    const id = p && typeof p === 'object' ? (p as { sessionId?: unknown }).sessionId : undefined;
+    if ((typeof id === 'number' || typeof id === 'string') && String(id).trim()) return String(id).trim();
+  }
+  return '';
+}
+
+function ctSessionFromCookie(): string {
+  const m = document.cookie.match(/(?:^|;\s*)_ct_session_id=([^;]*)/);
+  return m ? decodeURIComponent(m[1]).trim() : '';
+}
+
+async function getCtSession(): Promise<string> {
+  const modId = document.body.dataset.ct || '';
+  for (let i = 0; i < 12; i += 1) {
+    if (modId && typeof window.ct === 'function') {
+      try {
+        const id = ctSessionFromParams(window.ct('calltracking_params', modId));
+        if (id) return id;
+      } catch {
+        // трекер ещё грузится
+      }
+    }
+    const cookie = ctSessionFromCookie();
+    if (cookie) return cookie;
+    await new Promise((r) => setTimeout(r, 125));
+  }
+  return String(window.call_value || '');
 }
 
 const KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'yclid', 'gclid', 'fbclid'];
@@ -121,11 +156,12 @@ function initForm(form: HTMLFormElement) {
       t: Date.now() - opened,
       page: location.pathname,
       url: location.href,
-      ctSession: String(window.call_value || ''),
+      ctSession: '',
       attribution: readAttribution(),
     };
     btn.disabled = true;
     try {
+      payload.ctSession = await getCtSession().catch(() => '');
       const res = await fetch('/api/lead/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || 'Не удалось отправить');
