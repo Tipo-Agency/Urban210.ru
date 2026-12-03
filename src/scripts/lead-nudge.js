@@ -21,8 +21,8 @@
 (function (w, d) {
   'use strict';
   var SHOWN = 'tipa-nudge-shown', LEAD = 'tipa-nudge-lead';
-  var get = function (k) { try { return Number(w.localStorage.getItem(k)) || 0; } catch (e) { return 0; } };
-  var set = function (k) { try { w.localStorage.setItem(k, String(Date.now())); } catch (e) {} };
+  var get = function (k) { try { return Number(w.localStorage.getItem(k)) || 0; } catch { return 0; } };
+  var set = function (k) { try { w.localStorage.setItem(k, String(Date.now())); } catch { /* хранилище недоступно */ } };
 
   function defaultBusy() {
     if (d.querySelector('dialog[open], [aria-modal="true"]:not([hidden])')) return true;
@@ -57,8 +57,8 @@
         var busy = !forced && (defaultBusy() || (o.busy && o.busy()));
         if (busy) { w.clearTimeout(retry); retry = w.setTimeout(show, 5000); return; }
         done = true; cleanup(); set(SHOWN);
-        try { o.open(); } catch (e) { return; }
-        if (o.goal) { try { o.goal('popup_open'); } catch (e) {} }
+        try { o.open(); } catch { return; }
+        if (o.goal) { try { o.goal('popup_open'); } catch { /* аналитика не ломает окно */ } }
       };
       var onOut = function (e) { if (!e.relatedTarget && e.clientY <= 0) show(); };
       var onScroll = function () {
@@ -69,7 +69,7 @@
       // 25 с считаем от начала визита, а не от каждой страницы: на многостраничных сайтах
       // иначе окно не дождётся. Но не раньше чем через 5 с после загрузки страницы.
       var start = Date.now();
-      try { start = Number(w.sessionStorage.getItem('tipa-nudge-start')) || start; w.sessionStorage.setItem('tipa-nudge-start', String(start)); } catch (e) {}
+      try { start = Number(w.sessionStorage.getItem('tipa-nudge-start')) || start; w.sessionStorage.setItem('tipa-nudge-start', String(start)); } catch { /* хранилище недоступно */ }
       timer = w.setTimeout(show, Math.max(5000, start + delay - Date.now()));
       if (mobile) w.addEventListener('scroll', onScroll, { passive: true });
       else d.addEventListener('mouseout', onOut);
