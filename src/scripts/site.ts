@@ -1,11 +1,13 @@
 // Весь JS сайта: шапка, меню, окно заявки, форма, появление блоков, слоган по словам, видео на первом экране.
 // Без библиотек анимации: CSS-переходы и IntersectionObserver.
+import './lead-nudge.js';
 
 declare global {
   interface Window {
     ym?: (id: number, method: string, ...args: unknown[]) => void;
     call_value?: string;
     ct?: (method: string, modId: string) => unknown;
+    LeadNudge?: { init: (o: { open: () => void; goal?: (name: string) => void }) => void; markLead: () => void };
   }
 }
 
@@ -167,6 +169,8 @@ function initForm(form: HTMLFormElement) {
       if (!res.ok || !data.ok) throw new Error(data.error || 'Не удалось отправить');
       form.classList.add('is-done');
       goal('lead', { goal: payload.goal, block: payload.block });
+      if (payload.block === 'popup') goal('popup_lead');
+      window.LeadNudge?.markLead();
     } catch (err) {
       msg.textContent = (err as Error).message.startsWith('Не удалось') || (err as Error).message.startsWith('Слишком')
         ? (err as Error).message
@@ -229,23 +233,34 @@ function initDialog() {
   const goalInput = form.querySelector<HTMLInputElement>('input[name=goal]')!;
   const blockInput = form.querySelector<HTMLInputElement>('input[name=block]')!;
 
-  document.addEventListener('click', (e) => {
-    const a = (e.target as HTMLElement).closest<HTMLElement>('[data-lead]');
-    if (!a) return;
-    e.preventDefault();
-    const g = a.dataset.lead || 'Заявка с сайта';
+  const open = (g: string, block: string) => {
     goalInput.value = g;
-    blockInput.value = a.dataset.block || 'dialog';
+    blockInput.value = block;
     title.textContent = g === 'Заявка с сайта' ? 'Оставить заявку' : g;
     form.classList.remove('is-done');
     closeMenu();
     dlg.showModal();
     lockScroll(true);
-    goal('cta_click', { goal: g, block: blockInput.value });
-    if (g.startsWith('Тариф')) goal('plan_choice', { plan: g });
     // На телефоне не открываем клавиатуру сразу: иначе iOS сдвигает форму и крестик уходит за экран
     if (!matchMedia('(max-width: 600px)').matches) setTimeout(() => form.querySelector<HTMLInputElement>('input[name=name]')?.focus(), 50);
     dlg.querySelector<HTMLElement>(':scope > div')?.scrollTo(0, 0);
+  };
+
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLElement>('[data-lead]');
+    if (!a) return;
+    e.preventDefault();
+    const g = a.dataset.lead || 'Заявка с сайта';
+    open(g, a.dataset.block || 'dialog');
+    goal('cta_click', { goal: g, block: blockInput.value });
+    if (g.startsWith('Тариф')) goal('plan_choice', { plan: g });
+  });
+
+  // Всплывающая заявка (общий модуль lead-nudge.js): через 25 с на сайте или при уходе.
+  // В заявке «блок popup», цели popup_open и popup_lead.
+  window.LeadNudge?.init({
+    open: () => open('Заявка с сайта', 'popup'),
+    goal: (name) => goal(name),
   });
   dlg.addEventListener('close', () => lockScroll(false));
   dlg.querySelector('[data-close]')?.addEventListener('click', () => dlg.close());
