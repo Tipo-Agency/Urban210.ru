@@ -1,0 +1,119 @@
+---
+// Статья блога в дизайне 05: шапка с крошками и мета, обложка, текст в f5-prose, липкая карточка с оффером,
+// вопросы из frontmatter (FAQPage), «Читайте также» и блок заявки.
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import PostCard from '../../components/PostCard.astro';
+import Faq from '../../components/Faq.astro';
+import Final from '../../components/Final.astro';
+import Cta from '../../components/Cta.astro';
+import { img } from '../../data/images';
+import { SITE_URL } from '../../data/site';
+import { plans, rub, term, fromPerDay } from '../../data/pricing';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+const { post, posts } = Astro.props;
+const { Content } = await render(post);
+const words = (post.body || '').split(/\s+/).length;
+const minutes = Math.max(3, Math.round(words / 180));
+const date = post.data.date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+// «Читайте также»: три следующие статьи той же рубрики по кругу, чтобы каждая статья получала ссылки, а не только первые три
+const sameCat = posts.filter((p) => p.data.category === post.data.category).sort((a, b) => a.id.localeCompare(b.id));
+const at = sameCat.findIndex((p) => p.id === post.id);
+const related = sameCat.length > 1 ? [1, 2, 3].map((i) => sameCat[(at + i) % sameCat.length]).filter((p, i, arr) => p.id !== post.id && arr.indexOf(p) === i) : [];
+const more = related.length < 3 ? posts.filter((p) => p.id !== post.id && !related.includes(p)).slice(0, 3 - related.length) : [];
+const url = `${SITE_URL}/blog/${post.id}/`;
+const dayPlan = plans[0];
+const goal = post.data.cta || 'Оставить заявку';
+
+// Хлебные крошки: Главная › Блог › Раздел (раздел ведёт на свой якорь в блоге)
+const cats = [...new Set([...posts].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).map((p) => p.data.category))];
+const catHref = `/blog/#c-${cats.indexOf(post.data.category)}`;
+const ld: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.data.date.toISOString().slice(0, 10),
+    dateModified: post.data.date.toISOString().slice(0, 10),
+    image: `${SITE_URL}/og/blog-${post.id}.jpg`,
+    mainEntityOfPage: url,
+    inLanguage: 'ru',
+    author: { '@type': 'Organization', name: 'Фитнес-клуб Urban210', url: SITE_URL + '/' },
+    publisher: { '@id': SITE_URL + '/#club' },
+    keywords: post.data.keywords.join(', '),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: SITE_URL + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Блог', item: SITE_URL + '/blog/' },
+      { '@type': 'ListItem', position: 3, name: post.data.title, item: url },
+    ],
+  },
+];
+---
+<Layout title={post.data.title} description={post.data.description} type="article" image={`/og/blog-${post.id}.jpg`} jsonld={ld}>
+  <article>
+    <header class="f5-page-hero">
+      <div class="f5-page-card post-hero">
+        <nav aria-label="Хлебные крошки">
+          <ol class="f5-crumbs">
+            <li><a href="/">Главная</a></li>
+            <li><a href="/blog/">Блог</a></li>
+            <li><a href={catHref}>{post.data.category}</a></li>
+          </ol>
+        </nav>
+        <h1>{post.data.title}</h1>
+        <p class="f5-meta"><span class="cat">{post.data.category}</span><time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time><span>{minutes} мин чтения</span></p>
+        <div class="post-cover">
+          <Image src={img(post.data.image)} alt={`${post.data.title}: фото фитнес-клуба Urban210`} widths={[480, 828, 1280, 1600]} sizes="(min-width: 1440px) 1312px, 100vw" loading="eager" fetchpriority="high" format="webp" quality={55} />
+        </div>
+      </div>
+    </header>
+
+    <div class="f5-sec f5-article post-article" style="padding-top:clamp(40px,5vw,72px)">
+      <div class="f5-prose post-body"><Content /></div>
+      <aside class="f5-aside" aria-label="Карта в Urban210">
+        <div class="f5-card is-org post-offer">
+          <p class="post-offer-num">от {fromPerDay} ₽ <span>в день</span></p>
+          <p>Дневной абонемент на год {rub(term("day12").price.fresh)} или {dayPlan.name.toLowerCase()} {rub(dayPlan.month)} в месяц: зал и кардиозона, бесплатная парковка, раздевалки с душем.</p>
+          <div class="post-offer-btns">
+            <a class="f5-pill f5-pill-ink" href="/price/#cards">Выбрать карту</a>
+            <Cta variant="ghost" goal={goal} block="blog_aside">Оставить заявку</Cta>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  {post.data.faq.length > 0 && <Faq items={post.data.faq} title="Коротко о главном" />}
+
+  <section class="f5-sec" aria-labelledby="rel-t">
+    <div class="f5-head"><h2 id="rel-t">Читайте также</h2></div>
+    <ul class="f5-posts">{[...related, ...more].map((p) => <li><PostCard post={p} /></li>)}</ul>
+  </section>
+
+  <Final />
+</Layout>
+
+<style>
+  .post-hero { gap: 20px; }
+  .post-hero h1 { max-width: 22ch; font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); }
+  .post-cover { margin-top: 8px; border-radius: var(--r-l); overflow: hidden; aspect-ratio: 16 / 10; background: #000; }
+  .post-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+  @media (min-width: 760px) { .post-cover { aspect-ratio: 21 / 9; } }
+  .post-article { padding-inline: clamp(4px, 4vw, 56px); }
+  .post-body { min-width: 0; }
+  .post-offer { gap: 16px; padding: 30px 28px; }
+  .post-offer-num { font-family: 'Geologica', sans-serif; font-weight: 800; font-size: clamp(2.4rem, 2rem + 1.6vw, 3.2rem); line-height: 1; letter-spacing: -0.05em; color: #fff !important; }
+  .post-offer-num span { display: block; margin-top: 6px; font-size: 1.1rem; letter-spacing: -0.02em; }
+  .post-offer-btns { display: grid; gap: 10px; margin-top: 4px; }
+  .post-offer-btns :global(.f5-pill) { width: 100%; }
+</style>

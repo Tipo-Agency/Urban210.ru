@@ -1,7 +1,8 @@
 ---
 // Главная (дизайн 05 «Дружелюбный», тёмный, выбран 30.10.2026): оффер «от N ₽ в день» (дневной абонемент на год), сразу выбор карты и заявка,
-// дальше зоны, отзывы, тренеры, акции, карта и вопросы.
+// дальше зоны, отзывы, тренеры, акции и свежие статьи со ссылками на внутренние страницы.
 import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import Plans from '../components/Plans.astro';
@@ -9,6 +10,7 @@ import Final from '../components/Final.astro';
 import Reviews from '../components/Reviews.astro';
 import Trainers from '../components/Trainers.astro';
 import Promos from '../components/Promos.astro';
+import PostCard from '../components/PostCard.astro';
 import Faq from '../components/Faq.astro';
 import AppBlock from '../components/AppBlock.astro';
 import MapBlock from '../components/MapBlock.astro';
@@ -31,6 +33,7 @@ const fan = [
   { src: '/images/community/9.jpg', alt: 'Гость клуба после тренировки' },
 ];
 const marquee = [`Безлимит от ${dayPrice} ₽ в день`, 'Парковка на 50 мест бесплатно', 'Без очередей к тренажёрам', 'С 6:30 по будням', 'Сауна и хаммам'];
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 ---
 <Layout
   image="/og/home.jpg"
@@ -147,6 +150,16 @@ const marquee = [`Безлимит от ${dayPrice} ₽ в день`, 'Парк�
     <Promos />
   </section>
 
+  <section class="f5-sec" aria-labelledby="f5-blog">
+    <div class="f5-head f5-head-row">
+      <div>
+        <h2 id="f5-blog">Блог о тренировках</h2>
+        <p>Как начать, худеть и набирать без вреда, что выбрать в Хабаровске.</p>
+      </div>
+      <a class="f5-pill f5-pill-wht" href="/blog/">Все статьи</a>
+    </div>
+    <ul class="f5-posts">{posts.map((p) => <li><PostCard post={p} /></li>)}</ul>
+  </section>
 
   <MapBlock />
 

@@ -86,6 +86,11 @@ const jobs = [
   { name: 'zones', title: 'Зоны клуба', label: 'Зал, кардио, групповые, сауна', photo: join(imgDir, 'free-weights.jpg'), pos: 'center 35%' },
   { name: 'trainers', title: 'Тренеры клуба', label: 'Персональные тренировки', photo: join(imgDir, 'trainers/lazko.jpg'), pos: 'center 12%' },
 ];
+const blogDir = join(root, 'src/content/blog');
+for (const f of readdirSync(blogDir).filter((f) => f.endsWith('.md')).sort()) {
+  const d = front(join(blogDir, f));
+  jobs.push({ name: `blog-${f.replace(/\.md$/, '')}`, title: d.title || 'Блог Urban210', label: d.category, photo: cover(d.image), pos: 'center 30%' });
+}
 
 const only = process.argv.slice(2);
 const todo = only.length ? jobs.filter((j) => only.some((o) => j.name.includes(o))) : jobs;
