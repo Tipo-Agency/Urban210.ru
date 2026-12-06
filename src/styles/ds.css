@@ -12,11 +12,11 @@
     --sh: 0 1px 2px rgb(23 20 42 / 0.04), 0 12px 32px -12px rgb(23 20 42 / 0.14);
     --sh-up: 0 2px 4px rgb(23 20 42 / 0.05), 0 28px 48px -16px rgb(23 20 42 / 0.24);
     --gut: clamp(12px, 2.4vw, 32px);
-    font-family: 'Geologica Variable', system-ui, sans-serif;
+    font-family: 'Geologica', system-ui, sans-serif;
     font-size: 17px; line-height: 1.55; color: var(--ink);
     max-width: 1440px; margin-inline: auto; padding-inline: var(--gut);
   }
-  .f5 h1, .f5 h2, .f5 h3 { font-family: 'Geologica Variable', sans-serif; font-weight: 800; letter-spacing: -0.035em; line-height: 1; hyphens: manual; -webkit-hyphens: manual; }
+  .f5 h1, .f5 h2, .f5 h3 { font-family: 'Geologica', sans-serif; font-weight: 800; letter-spacing: -0.035em; line-height: 1; hyphens: manual; -webkit-hyphens: manual; }
   .f5 svg { flex: none; }
   .f5 a { text-decoration: none; }
 
@@ -300,10 +300,10 @@
   .f5-lead-alt .f5-pill { padding: 0 18px; }
   .f5-lead-alt svg { color: var(--org); }
   .f5-form .form { background: #111; color: var(--ink); --ink: #f4f2ee; --muted: #a9a6b8; --line: rgb(244 242 238 / 0.14); --card: #1a1a1a; --accent: #ff5722; border-radius: 28px; padding: clamp(24px, 3vw, 40px); gap: 16px; }
-  .f5-form .form h3 { font-family: 'Geologica Variable', sans-serif; font-weight: 800; font-size: 1.7rem; letter-spacing: -0.04em; }
+  .f5-form .form h3 { font-family: 'Geologica', sans-serif; font-weight: 800; font-size: 1.7rem; letter-spacing: -0.04em; }
   .f5-form .field input { border-radius: 16px; border: 2px solid transparent; min-height: 58px; }
   .f5-form .field input:focus { border-color: var(--org); background: var(--card); }
-  .f5-form .btn { border-radius: 999px; min-height: 62px; color: #fff; font-weight: 700; font-family: 'Geologica Variable', sans-serif; font-size: 1.05rem; background: var(--org); }
+  .f5-form .btn { border-radius: 999px; min-height: 62px; color: #fff; font-weight: 700; font-family: 'Geologica', sans-serif; font-size: 1.05rem; background: var(--org); }
   .f5-form .btn:hover { background: var(--cob); }
   .f5-form .form-done .ok { color: #fff; }
   @media (min-width: 980px) {

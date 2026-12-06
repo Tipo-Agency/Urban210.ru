@@ -1,6 +1,6 @@
 # Urban210, фитнес-клуб в Хабаровске
 
-Сайт [urban210.ru](https://urban210.ru) на Astro 5. Все страницы собираются статикой, на сервере работает только приём заявок `/api/lead/` (адаптер `@astrojs/node`). Адреса старого сайта сохранены: `/price/`, `/zal/`, `/group/`, `/spa/`, `/trainers/`, `/personal/`, `/promo/`, `/promo/<акция>/`, `/contacts/`, `/virtual-tour/`, `/blog/`, `/policy/`, `/rules/`, `/oferta/`. Старые адреса WordPress перенаправляются в `deploy/prod-nginx.conf`.
+Сайт [urban210.ru](https://urban210.ru) на Astro 5. Все страницы собираются статикой, на сервере работает только приём заявок `/api/lead/` (адаптер `@astrojs/node`). Адреса старого сайта сохранены: `/price/`, `/zal/`, `/group/`, `/spa/`, `/trainers/`, `/personal/`, `/promo/`, `/promo/<акция>/`, `/contacts/`, `/virtual-tour/`, `/policy/`, `/rules/`, `/oferta/`. Старые адреса WordPress перенаправляются в `deploy/prod-nginx.conf`.
 
 ## Запуск
 
@@ -21,7 +21,6 @@ Node.js 20.9 или новее.
 | Контакты, адрес, часы, юрлицо | `src/data/site.ts` |
 | Тарифы и цены | `src/data/pricing.ts` |
 | FAQ, отзывы, акции, тренеры, направления | `src/data/content.ts` |
-| Статьи блога | `src/content/blog/*.md`, схема в `src/content.config.ts` |
 | План статей и запросов | `docs/seo/keyword-plan.md` и `.json` |
 | Тексты документов | `src/content/legal/*.html` |
 | Фото | `src/assets/images` (сборка делает AVIF нужных размеров), видео в `public/video` |

@@ -80,6 +80,5 @@ export const nav = [
   { href: "/group/", label: "Групповые" },
   { href: "/trainers/", label: "Тренеры" },
   { href: "/promo/", label: "Акции" },
-  { href: "/blog/", label: "Блог" },
   { href: "/contacts/", label: "Контакты" },
 ] as const;
