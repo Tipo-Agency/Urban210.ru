@@ -23,6 +23,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 const messengers = messengerLinks();
 const socials = socialLinks();
 const year = new Date().getFullYear();
+// Кабинет и онлайн-покупка: флаг PUBLIC_SHOP=1, пока только локально
+const shop = import.meta.env.PUBLIC_SHOP === '1';
 
 const YM_ID = import.meta.env.PUBLIC_YM_ID || '103720803';
 const CT_ID = import.meta.env.PUBLIC_CALLTOUCH_ID || '';
@@ -102,6 +104,7 @@ const gym = {
               {nav.map((n) => <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a>)}
             </nav>
             <a class="f5-tel" href={site.phone.href}>{site.phone.display}</a>
+            {shop && <a class="f5-pill f5-pill-wht f5-top-cta" href="/kabinet/">Кабинет</a>}
             <a class="f5-pill f5-pill-org f5-top-cta" href="/price/#cards">Выбрать карту</a>
             <button class="f5-burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu" data-burger><i></i><i></i></button>
           </div>

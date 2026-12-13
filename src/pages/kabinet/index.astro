@@ -1,0 +1,199 @@
+---
+// Личный кабинет: абонемент, пропуск, записи на групповые, заморозка, продление, оплаты.
+// Те же данные и действия будут в мобильном приложении (тот же API /api/v1).
+import Layout from '../../layouts/Layout.astro';
+import AuthDialog from '../../components/shop/AuthDialog.astro';
+import DemoNote from '../../components/shop/DemoNote.astro';
+import { site } from '../../data/site';
+import '../../styles/shop.css';
+---
+<Layout title="Личный кабинет" description="Личный кабинет клиента фитнес-клуба Urban210" noindex>
+  <section class="f5-sec sh-wrap">
+    <div data-out class="is-hidden">
+      <div class="f5-head">
+        <h1 class="sh-h1">Личный кабинет</h1>
+        <p class="sh-lead">Абонемент, пропуск в клуб, записи на групповые и оплаты. Вход по номеру телефона, без паролей.</p>
+      </div>
+      <DemoNote />
+      <p style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="f5-pill f5-pill-org" type="button" data-login>Войти по номеру телефона</button>
+        <a class="f5-pill f5-pill-wht" href="/kupit/">Купить абонемент</a>
+      </p>
+      <p class="sh-hint" style="margin-top:14px" data-demo-hint></p>
+    </div>
+
+    <div data-in class="is-hidden">
+      <div class="cab-hello">
+        <div>
+          <h1 class="sh-h1" data-hello>Привет</h1>
+          <p class="sh-lead" data-phone></p>
+        </div>
+        <button class="f5-pill f5-pill-wht" type="button" data-logout>Выйти</button>
+      </div>
+      <DemoNote />
+      <p class="sh-msg" data-msg role="status" style="margin-top:12px"></p>
+
+      <div class="cab" style="margin-top:18px">
+        <article class="cab-pass" data-pass></article>
+
+        <div style="display:grid;gap:12px">
+          <section class="sh-card cab-qr">
+            <svg viewBox="0 0 25 25" shape-rendering="crispEdges" data-qr aria-label="Пропуск"></svg>
+            <div>
+              <h3 style="font-size:1.3rem;letter-spacing:-0.03em">Пропуск</h3>
+              <p class="sh-hint">Покажите код на ресепшене или турникете. Настоящий код выдаст система клуба после подключения 1С.</p>
+            </div>
+          </section>
+          <section class="sh-card cab-sec">
+            <h3>Ближайшие записи</h3>
+            <ul class="cab-list" data-bookings></ul>
+            <p style="margin-top:14px"><a class="f5-pill f5-pill-ink" href="/raspisanie/">Записаться на групповую</a></p>
+          </section>
+        </div>
+
+        <section class="sh-card cab-sec">
+          <h3>Оплаты</h3>
+          <ul class="cab-list cab-pays" data-pays></ul>
+        </section>
+
+        <section class="sh-card cab-sec">
+          <h3>Профиль</h3>
+          <form class="sh-row" data-profile>
+            <label class="field">Имя<input name="name" autocomplete="name" /></label>
+            <label class="field">Почта для чеков<input name="email" type="email" autocomplete="email" /></label>
+            <button class="f5-pill f5-pill-wht" type="submit">Сохранить</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </section>
+  <AuthDialog />
+</Layout>
+
+<script>
+  import { api, me, login, rub, fmtPhone, dParts, dHuman, msg } from '../../scripts/shop';
+
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const out = $('[data-msg]');
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Vladivostok' }).format(new Date());
+  const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+
+  // Узор пропуска: детерминированный по id клиента (заглушка вместо кода СКУД клуба)
+  function qr(seed: string) {
+    let h = 2166136261;
+    for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 100) / 100;
+    const cells: string[] = [];
+    const finder = (x: number, y: number) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#000"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#000"/>`;
+    for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) {
+      const inF = (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16);
+      if (!inF && rnd() > 0.52) cells.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="#000"/>`);
+    }
+    return cells.join('') + finder(0, 0) + finder(18, 0) + finder(0, 18);
+  }
+
+  function pass(m: any) {
+    const el = $('[data-pass]');
+    if (!m) {
+      el.className = 'cab-pass is-none';
+      el.innerHTML = `<h2>Абонемента пока нет</h2><p class="sh-hint">Оформите онлайн: абонемент появится здесь сразу после оплаты.</p>
+        <div class="cab-acts"><a class="f5-pill f5-pill-org" href="/kupit/">Купить абонемент</a></div>`;
+      return;
+    }
+    const total = Math.max(1, daysBetween(m.from, m.to) + 1);
+    const left = Math.max(0, daysBetween(today, m.to) + 1);
+    const frozen = m.status === 'frozen';
+    el.className = `cab-pass ${frozen ? 'is-frozen' : ''}`;
+    el.innerHTML = `
+      <h2>${esc(m.name)}</h2>
+      <div class="cab-days">
+        <div class="cab-ring" style="--p:${Math.round((left / total) * 100)}"><b>${left}<small>${left % 10 === 1 && left % 100 !== 11 ? 'день' : [2, 3, 4].includes(left % 10) && ![12, 13, 14].includes(left % 100) ? 'дня' : 'дней'}</small></b></div>
+        <div class="cab-meta">
+          <span>${frozen ? `Заморожен до ${dHuman(m.frozenTill)}` : 'Действует'} до <b>${dHuman(m.to)}</b></span>
+          <span>Групповые: ${m.groups ? 'входят' : 'не входят'}</span>
+          <span>Заморозка: осталось ${m.freezeLeft} дн.</span>
+        </div>
+      </div>
+      <div class="cab-acts">
+        <a class="f5-pill f5-pill-ink" href="/kupit/?plan=${encodeURIComponent(m.productId)}">Продлить со скидкой</a>
+        ${!frozen && m.freezeLeft >= 7 ? `<button class="f5-pill f5-pill-wht" type="button" data-freeze="${m.id}" data-max="${m.freezeLeft}">Заморозить</button>` : ''}
+      </div>`;
+  }
+
+  async function draw() {
+    const d = await me();
+    $('[data-out]').classList.toggle('is-hidden', !!d);
+    $('[data-in]').classList.toggle('is-hidden', !d);
+    if (!d) return;
+    $('[data-hello]').textContent = d.client.name ? `Привет, ${d.client.name.split(' ')[0]}` : 'Привет';
+    $('[data-phone]').textContent = fmtPhone(d.client.phone);
+    const active = d.memberships.filter((m: any) => m.status !== 'ended').sort((a: any, b: any) => a.from.localeCompare(b.from));
+    pass(active.find((m: any) => m.from <= today) ?? active[0]);
+    $('[data-qr]').innerHTML = qr(d.client.id);
+    $('[data-bookings]').innerHTML = d.bookings.length
+      ? d.bookings.map((b: any) => {
+          const p = dParts(b.slot.date);
+          return `<li><span class="d"><b>${p.day}</b><span>${p.dow}</span></span><div><b>${b.slot.time} · ${esc(b.slot.name)}</b><small>${esc(b.slot.room)}</small></div><button class="cab-x" type="button" data-cancel="${b.id}">Отменить</button></li>`;
+        }).join('')
+      : `<li style="grid-template-columns:1fr"><span class="sh-hint">Записей нет</span></li>`;
+    $('[data-pays]').innerHTML = d.payments.length
+      ? d.payments.map((p: any) => `<li><div><b>${esc(p.title)}</b><small>${dHuman(p.date)} ${p.date.slice(0, 4)}</small></div><b>${rub(p.amount)}</b></li>`).join('')
+      : `<li><span class="sh-hint">Оплат пока нет</span></li>`;
+    const f = $<HTMLFormElement>('[data-profile]');
+    (f.elements.namedItem('name') as HTMLInputElement).value = d.client.name || '';
+    (f.elements.namedItem('email') as HTMLInputElement).value = d.client.email || '';
+  }
+
+  document.addEventListener('click', async (e) => {
+    const t = e.target as HTMLElement;
+    const c = t.closest<HTMLButtonElement>('[data-cancel]');
+    const fz = t.closest<HTMLButtonElement>('[data-freeze]');
+    try {
+      if (c) {
+        c.disabled = true;
+        await api(`bookings/${c.dataset.cancel}/`, { method: 'DELETE' });
+        msg(out, 'Запись отменена', 'ok');
+        await draw();
+      }
+      if (fz) {
+        // Выбор срока прямо на карточке абонемента
+        const max = Number(fz.dataset.max);
+        const opts = [7, 14, 21, 30].filter((n) => n <= max);
+        if (!opts.includes(max)) opts.push(max);
+        fz.outerHTML = `<span class="sh-seg" data-fz-box>${opts.map((n) => `<button type="button" data-fz-days="${n}" data-fz-id="${fz.dataset.freeze}">${n} дн.</button>`).join('')}</span>`;
+      }
+      const fd = t.closest<HTMLButtonElement>('[data-fz-days]');
+      if (fd) {
+        fd.disabled = true;
+        const days = Number(fd.dataset.fzDays);
+        await api('me/freeze/', { body: { membershipId: fd.dataset.fzId, days } });
+        msg(out, `Абонемент заморожен на ${days} дн., срок действия продлён`, 'ok');
+        await draw();
+      }
+    } catch (err: any) {
+      msg(out, err.message);
+      if (c) c.disabled = false;
+    }
+  });
+
+  $('[data-profile]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target as HTMLFormElement;
+    try {
+      await api('me/', { method: 'PATCH', body: { name: (f.elements.namedItem('name') as HTMLInputElement).value, email: (f.elements.namedItem('email') as HTMLInputElement).value } });
+      msg(out, 'Сохранили', 'ok');
+      await draw();
+    } catch (err: any) {
+      msg(out, err.message);
+    }
+  });
+  $('[data-login]').addEventListener('click', () => login());
+  $('[data-logout]').addEventListener('click', async () => {
+    await api('auth/logout/', { method: 'POST' });
+    await draw();
+  });
+  window.addEventListener('u210:auth', draw);
+  $('[data-demo-hint]').textContent = document.querySelector('.sh-demo') ? 'Демо: номер +7 999 000-02-10 — клиент с годовым абонементом и записями, любой другой номер — новый клиент. Код 1111.' : '';
+  draw().catch((e) => msg(out, e.message));
+</script>

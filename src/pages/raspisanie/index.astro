@@ -1,0 +1,22 @@
+---
+// Расписание групповых с онлайн-записью. Пока не в меню и закрыто от индексации: включим вместе с 1С.
+import Layout from '../../layouts/Layout.astro';
+import Schedule from '../../components/shop/Schedule.astro';
+import AuthDialog from '../../components/shop/AuthDialog.astro';
+import DemoNote from '../../components/shop/DemoNote.astro';
+import '../../styles/shop.css';
+---
+<Layout title="Расписание групповых тренировок" description="Расписание групповых тренировок фитнес-клуба Urban210 в Хабаровске с онлайн-записью." noindex>
+  <section class="f5-sec sh-wrap">
+    <div class="f5-head f5-head-row">
+      <div>
+        <h1 class="sh-h1">Расписание</h1>
+        <p class="sh-lead">Выберите день и занятие. Запись в один клик для тех, у кого есть абонемент с групповыми, отменить можно здесь же или в кабинете.</p>
+      </div>
+      <a class="f5-pill f5-pill-wht" href="/kabinet/">Мои записи</a>
+    </div>
+    <DemoNote />
+    <div style="margin-top:20px"><Schedule days={7} /></div>
+  </section>
+  <AuthDialog />
+</Layout>

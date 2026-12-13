@@ -1,0 +1,53 @@
+---
+// Возврат из банка: ждём подтверждения оплаты и проведения продажи в 1С.
+import Layout from '../../../layouts/Layout.astro';
+import '../../../styles/shop.css';
+---
+<Layout title="Оплата абонемента" description="Статус оплаты абонемента Urban210" noindex>
+  <section class="f5-sec sh-wrap">
+    <div class="done is-wait" data-done>
+      <div class="ok" aria-hidden="true">…</div>
+      <h1 data-h>Проверяем оплату</h1>
+      <p data-p>Обычно это занимает несколько секунд.</p>
+      <div class="acts" data-acts></div>
+    </div>
+  </section>
+</Layout>
+<script>
+  import { api, rub } from '../../../scripts/shop';
+  const id = new URLSearchParams(location.search).get('order') || '';
+  const box = document.querySelector<HTMLElement>('[data-done]')!;
+  const set = (cls: string, icon: string, h: string, p: string, acts: string) => {
+    box.className = `done ${cls}`;
+    box.querySelector('.ok')!.textContent = icon;
+    box.querySelector('[data-h]')!.textContent = h;
+    box.querySelector('[data-p]')!.textContent = p;
+    box.querySelector('[data-acts]')!.innerHTML = acts;
+  };
+  let tries = 0;
+  async function check() {
+    try {
+      const o = await api(`orders/${encodeURIComponent(id)}/`);
+      if (o.status === 'done') {
+        set('', '✓', 'Абонемент оплачен', `${o.title}, ${rub(o.amount)}. Чек придёт в SMS или на почту. Абонемент уже в кабинете: можно записываться на групповые.`,
+          '<a class="f5-pill f5-pill-org" href="/kabinet/">В личный кабинет</a><a class="f5-pill f5-pill-wht" href="/raspisanie/">Расписание</a>');
+        (window as any).ym?.(Number(document.body.dataset.ym), 'reachGoal', 'purchase', { order_price: o.amount, currency: 'RUB' });
+        return;
+      }
+      if (o.status === 'paid') {
+        set('is-wait', '…', 'Оплата прошла', 'Оформляем абонемент в системе клуба. Если это затянется, администратор оформит его вручную, деньги не потеряются.', '');
+      } else if (o.status === 'failed' || o.status === 'cancelled') {
+        set('is-fail', '×', 'Оплата не прошла', 'Деньги не списаны. Попробуйте ещё раз или другой картой.',
+          '<a class="f5-pill f5-pill-org" href="/kupit/">Попробовать снова</a><a class="f5-pill f5-pill-wht" href="tel:+74212950920">Позвонить в клуб</a>');
+        return;
+      } else if (o.status === 'created' && o.payUrl && tries > 3) {
+        set('is-wait', '…', 'Ждём ответ банка', 'Если вы закрыли страницу оплаты, вернитесь к ней.', `<a class="f5-pill f5-pill-org" href="${o.payUrl}">К оплате</a>`);
+      }
+    } catch (e: any) {
+      set('is-fail', '!', 'Не нашли заказ', e.message, '<a class="f5-pill f5-pill-org" href="/kupit/">К покупке</a>');
+      return;
+    }
+    if (++tries < 40) setTimeout(check, tries < 10 ? 1500 : 4000);
+  }
+  check();
+</script>

@@ -1,0 +1,73 @@
+---
+// Окно входа по телефону и коду из SMS. Открывается через login() из scripts/shop.ts.
+// После входа шлёт событие u210:auth на <dialog> и на window.
+---
+<dialog class="sh-auth" data-auth aria-labelledby="sh-auth-t">
+  <form class="sh-auth-box" data-auth-form novalidate>
+    <button class="sh-x" type="button" aria-label="Закрыть" data-auth-close>×</button>
+    <h2 id="sh-auth-t">Вход в кабинет</h2>
+    <p class="sh-hint" data-auth-why></p>
+    <label class="field">Телефон
+      <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required />
+    </label>
+    <label class="field sh-code is-hidden" data-auth-code>Код из SMS
+      <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="••••" />
+    </label>
+    <p class="sh-msg" data-auth-msg role="status"></p>
+    <button class="f5-pill f5-pill-org" type="submit" data-auth-btn>Получить код</button>
+    <button class="sh-link is-hidden" type="button" data-auth-again>Другой номер</button>
+  </form>
+</dialog>
+
+<script>
+  import { api, maskPhone, msg, digits } from '../../scripts/shop';
+  const dlg = document.querySelector<HTMLDialogElement>('dialog[data-auth]')!;
+  const form = dlg.querySelector<HTMLFormElement>('[data-auth-form]')!;
+  const phone = form.querySelector<HTMLInputElement>('input[name=phone]')!;
+  const code = form.querySelector<HTMLInputElement>('input[name=code]')!;
+  const codeBox = form.querySelector<HTMLElement>('[data-auth-code]')!;
+  const btn = form.querySelector<HTMLButtonElement>('[data-auth-btn]')!;
+  const again = form.querySelector<HTMLButtonElement>('[data-auth-again]')!;
+  const out = form.querySelector<HTMLElement>('[data-auth-msg]');
+  let step: 'phone' | 'code' = 'phone';
+  maskPhone(phone);
+
+  const reset = () => {
+    step = 'phone';
+    codeBox.classList.add('is-hidden');
+    again.classList.add('is-hidden');
+    phone.readOnly = false;
+    code.value = '';
+    btn.textContent = 'Получить код';
+    msg(out, '');
+  };
+  dlg.querySelector('[data-auth-close]')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('close', reset);
+  again.addEventListener('click', () => { reset(); phone.focus(); });
+  code.addEventListener('input', () => { if (digits(code.value).length === 4) form.requestSubmit(); });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    btn.disabled = true;
+    try {
+      if (step === 'phone') {
+        const r = await api('auth/code/', { body: { phone: phone.value } });
+        step = 'code';
+        phone.readOnly = true;
+        codeBox.classList.remove('is-hidden');
+        again.classList.remove('is-hidden');
+        btn.textContent = 'Войти';
+        msg(out, r.demoCode ? `Демо-режим: SMS не отправляется, код ${r.demoCode}` : 'Отправили SMS с кодом', 'ok');
+        code.focus();
+      } else {
+        await api('auth/login/', { body: { phone: phone.value, code: digits(code.value) } });
+        dlg.dispatchEvent(new Event('u210:auth'));
+        window.dispatchEvent(new Event('u210:auth'));
+      }
+    } catch (err: any) {
+      msg(out, err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>

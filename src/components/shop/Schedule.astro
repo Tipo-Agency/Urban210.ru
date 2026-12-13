@@ -1,0 +1,135 @@
+---
+// Виджет расписания групповых с записью. Данные из /api/v1/schedule/ (в демо — условная сетка, потом из 1С).
+// Можно поставить на любую страницу: /raspisanie/, /group/, главную. Нужен AuthDialog на странице.
+import { programs } from '../../data/content';
+interface Props { days?: number; compact?: boolean }
+const { days = 7, compact = false } = Astro.props;
+const groups = programs.map((p) => p.group);
+---
+<div class="sch" data-sch data-days={days} data-compact={compact ? '1' : undefined}>
+  <div class="sch-days" role="tablist" aria-label="День" data-sch-days></div>
+  <div class="sch-filter" data-sch-filter>
+    <button type="button" aria-pressed="true" data-g="">Все</button>
+    {groups.map((g) => <button type="button" aria-pressed="false" data-g={g}>{g}</button>)}
+  </div>
+  <p class="sh-msg" data-sch-msg role="status"></p>
+  <ul class="sch-list" data-sch-list aria-live="polite"><li class="sch-empty">Загружаем расписание…</li></ul>
+</div>
+
+<script>
+  import { api, dParts, login, msg } from '../../scripts/shop';
+
+  type Slot = { id: string; date: string; time: string; minutes: number; name: string; group: string; room: string; trainer: string; capacity: number; booked: number; left: number; past: boolean; bookingId: string | null };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sch]')) {
+    const daysN = Number(root.dataset.days) || 7;
+    const daysEl = root.querySelector<HTMLElement>('[data-sch-days]')!;
+    const list = root.querySelector<HTMLElement>('[data-sch-list]')!;
+    const out = root.querySelector<HTMLElement>('[data-sch-msg]');
+    let slots: Slot[] = [];
+    let day = '';
+    let group = '';
+
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+    function renderDays(dates: string[], today: string) {
+      daysEl.innerHTML = dates.map((d) => {
+        const p = dParts(d);
+        return `<button class="sch-day" role="tab" type="button" aria-selected="${d === day}" data-d="${d}"><span>${d === today ? 'сегодня' : p.dow}</span><b>${p.day}</b><span>${p.mon}</span></button>`;
+      }).join('');
+    }
+
+    function render() {
+      const items = slots.filter((s) => s.date === day && (!group || s.group === group));
+      if (!items.length) {
+        list.innerHTML = `<li class="sch-empty">${group ? 'В этот день нет занятий этого направления' : 'В этот день групповых нет'}</li>`;
+        return;
+      }
+      list.innerHTML = items.map((s) => {
+        const pct = Math.round((s.booked / s.capacity) * 100);
+        const state = s.bookingId ? 'mine' : s.past ? 'past' : s.left === 0 ? 'full' : 'open';
+        const btn = state === 'mine'
+          ? `<button class="f5-pill f5-pill-wht" type="button" data-cancel="${s.bookingId}">Отменить запись</button>`
+          : state === 'past' ? `<span class="sh-hint">Прошло</span>`
+          : state === 'full' ? `<button class="f5-pill f5-pill-wht" type="button" disabled>Мест нет</button>`
+          : `<button class="f5-pill f5-pill-org" type="button" data-book="${s.id}">Записаться</button>`;
+        return `<li class="sch-slot ${state === 'mine' ? 'is-mine' : ''} ${state === 'past' ? 'is-past' : ''}">
+          <div class="sch-time">${s.time}<small>${s.minutes} мин</small></div>
+          <div class="sch-what"><b>${esc(s.name)}${state === 'mine' ? '<span class="sch-tag">вы записаны</span>' : ''}</b><span>${esc(s.room)} · ${esc(s.trainer)}</span></div>
+          <div class="sch-cap"><span>${s.left > 0 ? `Свободно ${s.left} из ${s.capacity}` : 'Все места заняты'}</span><span class="sch-bar"><i style="width:${pct}%"></i></span></div>
+          <div class="sch-act">${btn}</div>
+        </li>`;
+      }).join('');
+    }
+
+    async function load(keepDay = false) {
+      try {
+        const r = await api(`schedule/?days=${daysN}`);
+        slots = r.slots;
+        const dates = Array.from(new Set<string>(slots.map((s) => s.date)));
+        if (!keepDay || !dates.includes(day)) day = dates.find((d) => slots.some((s) => s.date === d && !s.past)) || r.today;
+        renderDays(dates.length ? dates : [r.today], r.today);
+        render();
+      } catch (e: any) {
+        list.innerHTML = '';
+        msg(out, e.message);
+      }
+    }
+
+    daysEl.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
+      if (!b) return;
+      day = b.dataset.d!;
+      daysEl.querySelectorAll('[data-d]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      render();
+    });
+    root.querySelector('[data-sch-filter]')!.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-g]');
+      if (!b) return;
+      group = b.dataset.g!;
+      root.querySelectorAll('[data-g]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      render();
+    });
+
+    list.addEventListener('click', async (e) => {
+      const t = e.target as HTMLElement;
+      const book = t.closest<HTMLButtonElement>('[data-book]');
+      const cancel = t.closest<HTMLButtonElement>('[data-cancel]');
+      if (!book && !cancel) return;
+      const b = (book || cancel)!;
+      msg(out, '');
+      b.disabled = true;
+      try {
+        if (book) {
+          try {
+            await api('bookings/', { body: { slotId: book.dataset.book } });
+          } catch (err: any) {
+            if (err.status !== 401) throw err;
+            if (!(await login('Войдите, чтобы записаться на занятие. Пришлём код в SMS.'))) return;
+            await api('bookings/', { body: { slotId: book.dataset.book } });
+          }
+          msg(out, 'Готово, вы записаны. Запись видна в личном кабинете.', 'ok');
+        } else {
+          await api(`bookings/${cancel!.dataset.cancel}/`, { method: 'DELETE' });
+          msg(out, 'Запись отменена', 'ok');
+        }
+        await load(true);
+      } catch (err: any) {
+        if (err.error === 'no_membership') {
+          out!.innerHTML = '';
+          msg(out, 'Для записи на групповые нужен абонемент с групповыми программами. ');
+          const a = document.createElement('a');
+          a.href = '/kupit/?plan=unlim12';
+          a.className = 'sh-link';
+          a.textContent = 'Купить онлайн';
+          out!.append(a);
+        } else msg(out, err.message);
+      } finally {
+        b.disabled = false;
+      }
+    });
+
+    window.addEventListener('u210:auth', () => load(true));
+    load();
+  }
+</script>

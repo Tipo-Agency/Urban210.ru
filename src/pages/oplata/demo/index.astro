@@ -1,0 +1,37 @@
+---
+// Имитация страницы банка. Работает только при PAY_PROVIDER=demo; с настоящим эквайрингом клиента уводит к банку.
+import Layout from '../../../layouts/Layout.astro';
+import '../../../styles/shop.css';
+---
+<Layout title="Демо-оплата" description="Демо-страница оплаты" noindex>
+  <section class="f5-sec sh-wrap">
+    <div class="bank" data-bank>
+      <h1>Демо-банк · оплата заказа</h1>
+      <p data-title>Загружаем заказ…</p>
+      <p class="amt" data-amt></p>
+      <div class="cardf" aria-hidden="true">
+        <input value="2200 0000 0000 0000" readonly />
+        <div class="two"><input value="12/29" readonly /><input value="•••" readonly /></div>
+      </div>
+      <button class="ok" type="button" data-r="ok">Оплатить</button>
+      <button class="no" type="button" data-r="no">Банк отклонил платёж</button>
+      <p class="note">Это демо: настоящей страницей оплаты будет страница банка (карта МИР, СБП, SberPay — что даёт эквайринг клуба).</p>
+    </div>
+  </section>
+</Layout>
+<script>
+  import { api, rub } from '../../../scripts/shop';
+  const id = new URLSearchParams(location.search).get('order') || '';
+  const box = document.querySelector<HTMLElement>('[data-bank]')!;
+  api(`orders/${encodeURIComponent(id)}/`).then((o) => {
+    box.querySelector('[data-title]')!.textContent = o.title;
+    box.querySelector('[data-amt]')!.textContent = rub(o.amount);
+  }).catch((e) => { box.querySelector('[data-title]')!.textContent = e.message; });
+  box.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-r]');
+    if (!b) return;
+    b.disabled = true;
+    const r = await api('payments/demo/', { body: { orderId: id, result: b.dataset.r } }).catch(() => null);
+    location.href = r?.next || `/kupit/gotovo/?order=${id}`;
+  });
+</script>
