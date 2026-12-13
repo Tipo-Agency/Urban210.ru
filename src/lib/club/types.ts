@@ -66,6 +66,7 @@ export type Order = {
   phone: string;
   name: string;
   email: string;
+  birthDate?: string; // для карточки клиента в 1С
   clientId?: string;
   // created → (оплата) → paid → (продажа проведена в 1С) → done. failed/cancelled при отказе банка.
   status: 'created' | 'paid' | 'done' | 'failed' | 'cancelled';

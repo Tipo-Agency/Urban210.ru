@@ -17,7 +17,7 @@ import '../../styles/shop.css';
       <DemoNote />
       <p style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap">
         <button class="f5-pill f5-pill-org" type="button" data-login>Войти по номеру телефона</button>
-        <a class="f5-pill f5-pill-wht" href="/kupit/">Купить абонемент</a>
+        <a class="f5-pill f5-pill-wht" href="/kupit/" data-buy="">Купить абонемент</a>
       </p>
       <p class="sh-hint" style="margin-top:14px" data-demo-hint></p>
     </div>
@@ -98,7 +98,7 @@ import '../../styles/shop.css';
     if (!m) {
       el.className = 'cab-pass is-none';
       el.innerHTML = `<h2>Абонемента пока нет</h2><p class="sh-hint">Оформите онлайн: абонемент появится здесь сразу после оплаты.</p>
-        <div class="cab-acts"><a class="f5-pill f5-pill-org" href="/kupit/">Купить абонемент</a></div>`;
+        <div class="cab-acts"><a class="f5-pill f5-pill-org" href="/kupit/" data-buy="">Купить абонемент</a></div>`;
       return;
     }
     const total = Math.max(1, daysBetween(m.from, m.to) + 1);
@@ -116,7 +116,7 @@ import '../../styles/shop.css';
         </div>
       </div>
       <div class="cab-acts">
-        <a class="f5-pill f5-pill-ink" href="/kupit/?plan=${encodeURIComponent(m.productId)}">Продлить со скидкой</a>
+        <a class="f5-pill f5-pill-ink" href="/kupit/?plan=${encodeURIComponent(m.productId)}" data-buy="${esc(m.productId)}">Продлить со скидкой</a>
         ${!frozen && m.freezeLeft >= 7 ? `<button class="f5-pill f5-pill-wht" type="button" data-freeze="${m.id}" data-max="${m.freezeLeft}">Заморозить</button>` : ''}
       </div>`;
   }

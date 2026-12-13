@@ -1,0 +1,416 @@
+---
+// Покупка в окнах поверх сайта (как у сетевых клубов): тариф → телефон и код → данные → проверка и оплата.
+// Открывается любой кнопкой с data-buy="<id тарифа>" (пустое значение — выбор тарифа с нуля) или ссылкой с #kupit=<id>.
+// Подключается в Layout только при PUBLIC_SHOP=1.
+import { siteCatalog, priceFor } from '../../lib/club/catalog';
+import { site } from '../../data/site';
+import '../../styles/shop.css';
+const items = siteCatalog().map((p) => ({ ...p, pay: priceFor(p, 'fresh') }));
+const demo = (process.env.CLUB_PROVIDER || 'demo') === 'demo' || (process.env.PAY_PROVIDER || 'demo') === 'demo';
+---
+<dialog class="bf" data-bf aria-labelledby="bf-title">
+  <div class="bf-box">
+    <header class="bf-top">
+      <button class="bf-ic" type="button" aria-label="Назад" data-bf-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <div class="bf-progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button class="bf-ic" type="button" aria-label="Закрыть" data-bf-close>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </header>
+
+    <button class="bf-chip" type="button" data-bf-chip hidden>
+      <span data-bf-chip-name></span><b data-bf-chip-price></b>
+    </button>
+
+    <div class="bf-steps" data-bf-steps>
+      <!-- 1. Тариф -->
+      <section class="bf-step" data-step="1">
+        <p class="bf-kick">Шаг 1 из 4</p>
+        <h2 id="bf-title">Выберите абонемент</h2>
+        <div class="sh-seg bf-seg" role="group" aria-label="Срок">
+          <button type="button" aria-pressed="true" data-kind="term">На 3–12 месяцев</button>
+          <button type="button" aria-pressed="false" data-kind="month">Помесячно</button>
+        </div>
+        <div class="bf-list" role="radiogroup" aria-label="Тариф" data-bf-list>
+          {items.map((p) => (
+            <button type="button" role="radio" class="bf-opt" aria-checked="false" data-id={p.id} data-kind={p.kind}>
+              <span class="bf-opt-dot" aria-hidden="true"></span>
+              <span class="bf-opt-txt"><b>{p.name}</b><small>{p.hours}</small></span>
+              <span class="bf-opt-price"><b data-price={p.id}></b><small data-day={p.id}></small></span>
+            </button>
+          ))}
+        </div>
+        <ul class="bf-inc" data-bf-inc></ul>
+      </section>
+
+      <!-- 2. Телефон -->
+      <section class="bf-step" data-step="2">
+        <p class="bf-kick">Шаг 2 из 4</p>
+        <h2>Ваш телефон</h2>
+        <p class="bf-sub" data-bf-phone-sub>Пришлём код в SMS. По номеру найдём вас в базе клуба: если вы уже занимались у нас, цена будет ниже.</p>
+        <label class="field">Номер телефона
+          <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" />
+        </label>
+        <div class="bf-code" data-bf-code hidden>
+          <label class="field">Код из SMS
+            <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="• • • •" />
+          </label>
+          <button class="sh-link" type="button" data-bf-other>Изменить номер</button>
+        </div>
+        <div class="bf-who" data-bf-who hidden>
+          <span>Вы вошли как <b data-bf-who-phone></b></span>
+          <button class="sh-link" type="button" data-bf-logout>Другой номер</button>
+        </div>
+      </section>
+
+      <!-- 3. Данные -->
+      <section class="bf-step" data-step="3">
+        <p class="bf-kick">Шаг 3 из 4</p>
+        <h2>Немного о вас</h2>
+        <p class="bf-sub">Для карточки клиента в клубе и электронного чека.</p>
+        <label class="field">Имя и фамилия
+          <input name="name" autocomplete="name" placeholder="Анна Иванова" />
+        </label>
+        <label class="field">Дата рождения
+          <input name="birth" type="date" autocomplete="bday" min="1930-01-01" />
+        </label>
+        <label class="field">Почта для чека <small class="bf-opt-mark">необязательно</small>
+          <input name="email" type="email" autocomplete="email" placeholder="Чек придёт и в SMS" />
+        </label>
+      </section>
+
+      <!-- 4. Проверка и оплата -->
+      <section class="bf-step" data-step="4">
+        <p class="bf-kick">Шаг 4 из 4</p>
+        <h2>Проверьте и оплатите</h2>
+        <div class="bf-sum">
+          <span class="sh-group" data-bf-group></span>
+          <b class="bf-sum-name" data-bf-s-name></b>
+          <ul class="sh-lines" data-bf-s-lines></ul>
+          <dl class="bf-sum-who">
+            <div><dt>Клиент</dt><dd data-bf-s-who></dd></div>
+            <div><dt>Где будет</dt><dd>в кабинете сразу после оплаты</dd></div>
+          </dl>
+        </div>
+        <label class="consent"><input type="checkbox" name="offer" />
+          <span>Принимаю <a href="/oferta/" target="_blank">договор-оферту</a> и <a href="/rules/" target="_blank">правила клуба</a>, согласен на обработку персональных данных по <a href="/policy/" target="_blank">политике</a></span>
+        </label>
+        <p class="bf-secure">Оплата на защищённой странице банка: карта МИР, Visa, Mastercard или СБП. Чек по 54-ФЗ придёт автоматически.</p>
+      </section>
+    </div>
+
+    <footer class="bf-foot">
+      <p class="sh-msg" data-bf-msg role="status"></p>
+      {demo && <p class="bf-demo" data-bf-demo hidden></p>}
+      <button class="f5-pill f5-pill-org bf-next" type="button" data-bf-next>Продолжить</button>
+      <p class="bf-help">Вопросы по оплате: <a href={site.phone.href}>{site.phone.display}</a></p>
+    </footer>
+  </div>
+</dialog>
+<script type="application/json" id="bf-catalog" set:html={JSON.stringify(items)} />
+
+<script>
+  import { api, rub, maskPhone, msg, digits, fmtPhone, me } from '../../scripts/shop';
+
+  type Item = { id: string; kind: 'term' | 'month'; name: string; hours: string; days: number; features: string[]; pay: { price: number; fee: number; total: number } };
+  const GROUP: Record<string, string> = { fresh: 'Цена для новых клиентов', former: 'Цена для бывших членов клуба', member: 'Цена для членов клуба' };
+
+  const dlg = document.querySelector<HTMLDialogElement>('[data-bf]')!;
+  const q = <T extends HTMLElement = HTMLElement>(s: string) => dlg.querySelector<T>(s)!;
+  let items: Item[] = JSON.parse(document.getElementById('bf-catalog')!.textContent!);
+  let sel: Item = items[0];
+  let step = 1;
+  let group = 'fresh';
+  let client: { phone: string; name?: string; email?: string } | null = null;
+  let codeSent = false;
+  let busy = false;
+
+  const steps = q('[data-bf-steps]');
+  const next = q<HTMLButtonElement>('[data-bf-next]');
+  const out = q('[data-bf-msg]');
+  const phone = q<HTMLInputElement>('input[name=phone]');
+  const code = q<HTMLInputElement>('input[name=code]');
+  const name = q<HTMLInputElement>('input[name=name]');
+  const birth = q<HTMLInputElement>('input[name=birth]');
+  const email = q<HTMLInputElement>('input[name=email]');
+  const offer = q<HTMLInputElement>('input[name=offer]');
+  const demoNote = dlg.querySelector<HTMLElement>('[data-bf-demo]');
+  maskPhone(phone);
+  birth.max = new Date(Date.now() - 14 * 365.25 * 864e5).toISOString().slice(0, 10);
+
+  const plural = (n: number, f: [string, string, string]) => f[n % 10 === 1 && n % 100 !== 11 ? 0 : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 1 : 2];
+
+  // ---------- Тарифы ----------
+  function paintPrices() {
+    for (const i of items) {
+      q(`[data-price="${i.id}"]`).textContent = rub(i.pay.price);
+      q(`[data-day="${i.id}"]`).textContent = `≈ ${Math.round(i.pay.price / i.days)} ₽ в день`;
+    }
+  }
+  function showKind(kind: string) {
+    dlg.querySelectorAll<HTMLElement>('.bf-opt').forEach((b) => (b.hidden = b.dataset.kind !== kind));
+    dlg.querySelectorAll<HTMLElement>('.bf-seg [data-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+  }
+  function pick(id: string) {
+    sel = items.find((i) => i.id === id) ?? sel;
+    dlg.querySelectorAll('.bf-opt').forEach((b) => b.setAttribute('aria-checked', String((b as HTMLElement).dataset.id === sel.id)));
+    q('[data-bf-inc]').innerHTML = sel.features.map((f) => `<li>${f}</li>`).join('');
+    q('[data-bf-chip-name]').textContent = sel.name;
+    q('[data-bf-chip-price]').textContent = rub(sel.pay.total);
+  }
+  dlg.querySelectorAll<HTMLButtonElement>('.bf-seg [data-kind]').forEach((b) => b.addEventListener('click', () => {
+    showKind(b.dataset.kind!);
+    if (sel.kind !== b.dataset.kind) pick(items.find((i) => i.kind === b.dataset.kind)!.id);
+  }));
+  q('[data-bf-list]').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+    if (b) pick(b.dataset.id!);
+  });
+  q('[data-bf-list]').addEventListener('dblclick', (e) => {
+    if ((e.target as HTMLElement).closest('[data-id]')) go(2);
+  });
+
+  async function loadCatalog() {
+    const cat = await api('catalog/');
+    items = cat.items;
+    group = cat.priceGroup;
+    sel = items.find((i) => i.id === sel.id) ?? sel;
+    paintPrices();
+    pick(sel.id);
+  }
+
+  // ---------- Шаги ----------
+  function paintStep() {
+    dlg.querySelectorAll<HTMLElement>('.bf-step').forEach((s) => {
+      const on = Number(s.dataset.step) === step;
+      s.inert = !on;
+      s.classList.toggle('is-on', on);
+    });
+    dlg.querySelectorAll('.bf-progress i').forEach((i, n) => i.classList.toggle('on', n < step));
+    q('[data-bf-chip]').hidden = step === 1;
+    q<HTMLButtonElement>('[data-bf-back]').style.visibility = step === 1 ? 'hidden' : 'visible';
+    msg(out, '');
+    if (demoNote) demoNote.hidden = true;
+    if (step === 1) next.textContent = 'Продолжить';
+    if (step === 2) {
+      q('[data-bf-who]').hidden = !client;
+      q('[data-bf-code]').hidden = !!client || !codeSent;
+      phone.closest('label')!.hidden = !!client;
+      if (client) q('[data-bf-who-phone]').textContent = fmtPhone(client.phone);
+      next.textContent = client ? 'Продолжить' : codeSent ? 'Подтвердить' : 'Получить код';
+    }
+    if (step === 3) next.textContent = 'Продолжить';
+    if (step === 4) {
+      q('[data-bf-group]').textContent = GROUP[group];
+      q('[data-bf-s-name]').textContent = sel.name;
+      const lines = [`<li><span>${sel.kind === 'month' ? 'Месяц' : 'Абонемент'}</span><span>${rub(sel.pay.price)}</span></li>`];
+      if (sel.pay.fee) lines.push(`<li><span>Стартовый взнос</span><span>${rub(sel.pay.fee)}</span></li>`);
+      lines.push(`<li class="tot"><span>К оплате</span><span>${rub(sel.pay.total)}</span></li>`);
+      q('[data-bf-s-lines]').innerHTML = lines.join('');
+      q('[data-bf-s-who]').textContent = `${name.value.trim()}, ${fmtPhone(client!.phone)}`;
+      next.textContent = `Оплатить ${rub(sel.pay.total)}`;
+    }
+    next.disabled = step === 4 && !offer.checked;
+    setTimeout(() => {
+      const first = [...dlg.querySelectorAll<HTMLInputElement>('.bf-step.is-on input:not([type=checkbox])')].find((i) => i.offsetParent && !i.readOnly);
+      first?.focus({ preventScroll: true });
+    }, 380);
+  }
+  function go(n: number) {
+    steps.classList.toggle('is-back', n < step);
+    step = Math.max(1, Math.min(4, n));
+    steps.scrollTop = 0;
+    paintStep();
+  }
+  offer.addEventListener('change', () => { if (step === 4) next.disabled = !offer.checked; });
+  q('[data-bf-back]').addEventListener('click', () => go(step - 1));
+  q('[data-bf-chip]').addEventListener('click', () => go(1));
+  q('[data-bf-close]').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  code.addEventListener('input', () => { if (digits(code.value).length === 4) next.click(); });
+  [phone, code, name, birth, email].forEach((i) => i.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); next.click(); }
+  }));
+  q('[data-bf-other]').addEventListener('click', () => {
+    codeSent = false;
+    phone.readOnly = false;
+    code.value = '';
+    paintStep();
+  });
+  q('[data-bf-logout]').addEventListener('click', async () => {
+    await api('auth/logout/', { method: 'POST' });
+    client = null;
+    codeSent = false;
+    phone.readOnly = false;
+    phone.value = '';
+    await loadCatalog();
+    paintStep();
+  });
+
+  async function afterLogin() {
+    const m = await me();
+    client = m?.client ?? null;
+    if (client) {
+      if (!name.value) name.value = client.name || '';
+      if (!email.value) email.value = client.email || '';
+    }
+    await loadCatalog();
+  }
+
+  next.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    next.disabled = true;
+    msg(out, '');
+    try {
+      if (step === 1) go(2);
+      else if (step === 2) {
+        if (client) go(3);
+        else if (!codeSent) {
+          const r = await api('auth/code/', { body: { phone: phone.value } });
+          codeSent = true;
+          phone.readOnly = true;
+          paintStep();
+          if (r.demoCode && demoNote) {
+            demoNote.textContent = `Демо: SMS не отправляется, код ${r.demoCode}`;
+            demoNote.hidden = false;
+          }
+        } else {
+          await api('auth/login/', { body: { phone: phone.value, code: digits(code.value) } });
+          await afterLogin();
+          window.dispatchEvent(new Event('u210:auth'));
+          go(3);
+        }
+      } else if (step === 3) {
+        if (name.value.trim().split(/\s+/).length < 2) throw { message: 'Напишите имя и фамилию' };
+        if (email.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value)) throw { message: 'Проверьте почту' };
+        go(4);
+      } else if (step === 4) {
+        next.textContent = 'Переходим к оплате…';
+        const r = await api('orders/', { body: { productId: sel.id, name: name.value, birthDate: birth.value, email: email.value, offer: offer.checked } });
+        (window as any).ym?.(Number(document.body.dataset.ym), 'reachGoal', 'checkout', { order_price: r.amount });
+        location.href = r.payUrl;
+        return;
+      }
+    } catch (err: any) {
+      msg(out, err.message || 'Ошибка');
+      if (step === 4) paintStep();
+      if (err.status === 401) { client = null; go(2); }
+    } finally {
+      busy = false;
+      if (step !== 4 || offer.checked) next.disabled = false;
+    }
+  });
+
+  // ---------- Открытие ----------
+  async function open(id?: string) {
+    if (id && items.some((i) => i.id === id)) {
+      pick(id);
+      showKind(sel.kind);
+    } else {
+      showKind('term');
+      pick(items.find((i) => i.kind === 'term')!.id);
+    }
+    step = 1;
+    dlg.showModal();
+    document.documentElement.classList.add('bf-lock');
+    paintStep();
+    try {
+      await afterLogin();
+    } catch {}
+  }
+  dlg.addEventListener('close', () => document.documentElement.classList.remove('bf-lock'));
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-buy]');
+    if (!b) return;
+    e.preventDefault();
+    open(b.dataset.buy || undefined);
+  });
+  paintPrices();
+  // Прямые ссылки для рекламы: /kupit/?plan=unlim12 или #kupit=unlim12 на любой странице
+  const h = location.hash.match(/^#kupit(?:=([\w-]+))?$/);
+  if (h) open(h[1]);
+  else if (location.pathname === '/kupit/') open(new URLSearchParams(location.search).get('plan') || undefined);
+  (window as any).u210buy = open;
+</script>
+
+<style is:global>
+  html.bf-lock { overflow: hidden; }
+  dialog.bf [hidden] { display: none !important; }
+  dialog.bf { --org: #ff5722; --ink: #f4f2ee; --mut: #a9a6b8; --bg: #000; --card: #111; --cob: #242424; --lift: cubic-bezier(0.34, 1.45, 0.64, 1); --r-m: 24px; --r-l: 32px; font-family: 'Geologica Variable', system-ui, sans-serif; width: min(560px, calc(100vw - 24px)); height: min(800px, calc(100svh - 32px)); max-height: none; padding: 0; border: 0; background: transparent; color: var(--ink, #f4f2ee); overflow: hidden; }
+  dialog.bf::backdrop { background: rgb(0 0 0 / 0.8); backdrop-filter: blur(6px); }
+  dialog.bf[open] { animation: bf-in 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes bf-in { from { opacity: 0; transform: translateY(28px) scale(0.97); } }
+  .bf-box { display: flex; flex-direction: column; height: 100%; background: #111; border: 1px solid rgb(244 242 238 / 0.12); border-radius: 32px; overflow: hidden; }
+  .bf-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 14px; padding: 16px 16px 0; }
+  .bf-ic { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #1a1a1a; color: inherit; cursor: pointer; transition: background-color 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.45, 0.64, 1); }
+  .bf-ic:hover { background: #ff5722; color: #fff; transform: scale(1.06); }
+  .bf-ic svg { width: 20px; height: 20px; }
+  .bf-progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .bf-progress i { height: 5px; border-radius: 999px; background: rgb(244 242 238 / 0.12); overflow: hidden; position: relative; }
+  .bf-progress i::after { content: ''; position: absolute; inset: 0; background: #ff5722; transform: scaleX(0); transform-origin: left; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  .bf-progress i.on::after { transform: scaleX(1); }
+  .bf-chip { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 14px 20px 0; padding: 12px 16px; border: 0; border-radius: 16px; background: #000; color: inherit; font-weight: 600; font-size: 0.92rem; cursor: pointer; text-align: left; }
+  .bf-chip b { color: #ff5722; white-space: nowrap; }
+  .bf-chip:hover { box-shadow: inset 0 0 0 2px #ff5722; }
+  .bf-steps { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .bf-step { display: none; align-content: start; gap: 14px; padding: 22px 24px 8px; }
+  .bf-step.is-on { display: grid; animation: bf-step 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .bf-steps.is-back .bf-step.is-on { animation-name: bf-step-back; }
+  @keyframes bf-step { from { opacity: 0; transform: translateX(40px); } }
+  @keyframes bf-step-back { from { opacity: 0; transform: translateX(-40px); } }
+  .bf-kick { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #ff5722; }
+  .bf-step h2 { font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.3rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1; margin-top: -6px; }
+  .bf-sub { color: #a9a6b8; font-size: 0.95rem; }
+  .bf-seg { margin-top: 2px; }
+  .bf-list { display: grid; gap: 8px; }
+  .bf-opt { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 14px; padding: 14px 16px; border: 2px solid transparent; border-radius: 20px; background: #000; color: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.45, 0.64, 1); }
+  .bf-opt[hidden] { display: none; }
+  .bf-opt:hover { transform: translateX(3px); }
+  .bf-opt[aria-checked="true"] { border-color: #ff5722; }
+  .bf-opt-dot { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgb(244 242 238 / 0.3); transition: box-shadow 0.25s ease; }
+  .bf-opt[aria-checked="true"] .bf-opt-dot { box-shadow: inset 0 0 0 7px #ff5722; }
+  .bf-opt-txt b { display: block; font-size: 1rem; line-height: 1.2; }
+  .bf-opt-txt small, .bf-opt-price small { display: block; color: #a9a6b8; font-size: 0.8rem; line-height: 1.3; margin-top: 2px; }
+  .bf-opt-price { text-align: right; }
+  .bf-opt-price b { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .bf-inc { list-style: none; display: grid; gap: 6px; padding: 14px 16px; border-radius: 20px; background: rgb(255 87 34 / 0.1); font-size: 0.9rem; }
+  .bf-inc li { display: flex; gap: 8px; }
+  .bf-inc li::before { content: '✓'; color: #ff5722; font-weight: 800; }
+  .bf .field small { font-weight: 500; opacity: 0.7; }
+  .bf .field input[type="date"] { color-scheme: dark; }
+  .bf-code { display: grid; gap: 8px; }
+  .bf-code input { letter-spacing: 0.6em; font-weight: 800; font-size: 1.5rem !important; text-align: center; }
+  .bf-who { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 16px 18px; border-radius: 18px; background: #000; }
+  .bf-sum { position: relative; display: grid; gap: 12px; padding: 22px; border-radius: 24px; background: #ff5722; color: #fff; overflow: hidden; }
+  .bf-sum::after { content: '»'; position: absolute; right: -6px; bottom: -64px; font-size: 13rem; font-weight: 800; line-height: 1; color: rgb(0 0 0 / 0.1); pointer-events: none; }
+  .bf-sum-name { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; }
+  .bf-sum-who { display: grid; gap: 4px; margin: 0; font-size: 0.9rem; position: relative; }
+  .bf-sum-who div { display: flex; gap: 8px; }
+  .bf-sum-who dt { opacity: 0.8; }
+  .bf-sum-who dd { margin: 0; font-weight: 700; }
+  .bf-secure { font-size: 0.82rem; color: #a9a6b8; }
+  .bf-foot { display: grid; gap: 10px; padding: 14px 24px 20px; border-top: 1px solid rgb(244 242 238 / 0.08); background: #111; }
+  .bf-next { width: 100%; min-height: 60px; font-size: 1.05rem; }
+  .bf-next[disabled] { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+  .bf-demo { padding: 10px 14px; border-radius: 14px; background: rgb(255 87 34 / 0.14); color: #ffb199; font-size: 0.88rem; font-weight: 600; }
+  .bf-help { text-align: center; font-size: 0.82rem; color: #a9a6b8; }
+  .bf-help a { color: inherit; }
+  @media (max-width: 600px) {
+    dialog.bf [hidden] { display: none !important; }
+  dialog.bf { --org: #ff5722; --ink: #f4f2ee; --mut: #a9a6b8; --bg: #000; --card: #111; --cob: #242424; --lift: cubic-bezier(0.34, 1.45, 0.64, 1); --r-m: 24px; --r-l: 32px; font-family: 'Geologica Variable', system-ui, sans-serif; width: 100%; max-width: 100%; height: 100%; max-height: none; margin: 0; inset: 0; }
+    dialog.bf[open] { animation: bf-up 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes bf-up { from { transform: translateY(100%); } }
+    .bf-box { height: 100%; max-height: none; border-radius: 0; border: 0; padding-top: env(safe-area-inset-top); }
+    .bf-step { padding: 18px 18px 8px; }
+    .bf-foot { padding: 12px 18px calc(16px + env(safe-area-inset-bottom)); }
+    .bf-chip { margin-inline: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bf-step.is-on { animation: none; }
+    .bf-progress i::after { transition: none; }
+    dialog.bf[open] { animation: none; }
+  }
+</style>

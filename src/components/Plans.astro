@@ -49,7 +49,7 @@ const ld = {
             {p.excluded?.map((f) => <li class="no"><Icon name="minus" />{f}</li>)}
           </ul>
           {shop
-            ? <a class={`f5-pill ${p.id === 'full' ? 'f5-pill-wht' : 'f5-pill-ink'} f5-plan-btn`} href={`/kupit/?plan=${p.id}`}>Купить онлайн</a>
+            ? <a class={`f5-pill ${p.id === 'full' ? 'f5-pill-wht' : 'f5-pill-ink'} f5-plan-btn`} href={`/kupit/?plan=${p.id}`} data-buy={p.id}>Купить онлайн</a>
             : <a class={`f5-pill ${p.id === 'full' ? 'f5-pill-wht' : 'f5-pill-ink'} f5-plan-btn`} href="#zayavka" data-lead={`Тариф «${p.name}»`} data-block={`${block}_${p.id}`}>Выбрать «{p.name}»</a>}
         </article>
       ))}
@@ -72,7 +72,7 @@ const ld = {
             {t.features.map((f) => <li><Icon name="check" />{f}</li>)}
           </ul>
           {shop
-            ? <a class={`f5-pill ${t.id === 'unlim12' ? 'f5-pill-wht' : 'f5-pill-ink'} f5-plan-btn`} href={`/kupit/?plan=${t.id}`}>Купить онлайн</a>
+            ? <a class={`f5-pill ${t.id === 'unlim12' ? 'f5-pill-wht' : 'f5-pill-ink'} f5-plan-btn`} href={`/kupit/?plan=${t.id}`} data-buy={t.id}>Купить онлайн</a>
             : <a class={`f5-pill ${t.id === 'unlim12' ? 'f5-pill-wht' : 'f5-pill-ink'} f5-plan-btn`} href="#zayavka" data-lead={`Абонемент «${t.name}»`} data-block={`${block}_${t.id}`}>Выбрать</a>}
         </article>
       ))}

@@ -23,6 +23,8 @@ export const POST: APIRoute = async ({ request, url }) => {
     if (!name) return json({ error: 'name', message: 'Как к вам обращаться?' }, 400);
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'email', message: 'Проверьте почту для чека' }, 400);
     await club().ensureClient({ phone: c.phone, name, email: email || undefined });
+    const birth = str(b.birthDate, 10);
+    if (birth && !/^\d{4}-\d{2}-\d{2}$/.test(birth)) return json({ error: 'birth', message: 'Проверьте дату рождения' }, 400);
     const { total, fee } = priceFor(product, c.priceGroup);
     const order = createOrder({
       productId: product.id,
@@ -32,6 +34,7 @@ export const POST: APIRoute = async ({ request, url }) => {
       phone: c.phone,
       name,
       email,
+      birthDate: birth || undefined,
       clientId: c.id,
     });
     const back = new URL(`/kupit/gotovo/?order=${order.id}`, url).href;

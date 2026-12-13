@@ -121,6 +121,7 @@ const groups = programs.map((p) => p.group);
           const a = document.createElement('a');
           a.href = '/kupit/?plan=unlim12';
           a.className = 'sh-link';
+          a.dataset.buy = 'unlim12';
           a.textContent = 'Купить онлайн';
           out!.append(a);
         } else msg(out, err.message);

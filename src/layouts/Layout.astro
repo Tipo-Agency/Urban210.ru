@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 import LeadDialog from '../components/LeadDialog.astro';
+import BuyFlow from '../components/shop/BuyFlow.astro';
 import { site, nav, SITE_URL, messengerLinks, socialLinks } from '../data/site';
 import { plans } from '../data/pricing';
 
@@ -105,7 +106,9 @@ const gym = {
             </nav>
             <a class="f5-tel" href={site.phone.href}>{site.phone.display}</a>
             {shop && <a class="f5-pill f5-pill-wht f5-top-cta" href="/kabinet/">Кабинет</a>}
-            <a class="f5-pill f5-pill-org f5-top-cta" href="/price/#cards">Выбрать карту</a>
+            {shop
+              ? <a class="f5-pill f5-pill-org f5-top-cta" href="/kupit/" data-buy="">Купить абонемент</a>
+              : <a class="f5-pill f5-pill-org f5-top-cta" href="/price/#cards">Выбрать карту</a>}
             <button class="f5-burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu" data-burger><i></i><i></i></button>
           </div>
         </header>
@@ -172,7 +175,7 @@ const gym = {
     <div class="mbar" data-mbar>
       <a class="ic" href={site.phone.href} aria-label="Позвонить"><Icon name="phone" /></a>
       {messengers.slice(0, 1).map((m) => <a class="ic" href={m.href} target="_blank" rel="noopener" aria-label={m.label}><Icon name={m.id === 'telegram' ? 'tg' : 'chev'} /></a>)}
-      <a class="btn" href="#zayavka" data-lead="Заявка с сайта" data-block="mobile_bar">Оставить заявку</a>
+      {shop ? <a class="btn" href="/kupit/" data-buy="">Купить абонемент</a> : <a class="btn" href="#zayavka" data-lead="Заявка с сайта" data-block="mobile_bar">Оставить заявку</a>}
     </div>
 
     <div class="cookie" data-cookie hidden>
@@ -181,6 +184,7 @@ const gym = {
     </div>
 
     <LeadDialog />
+    {shop && <BuyFlow />}
 
     <script>
       import { boot } from '../scripts/site';
