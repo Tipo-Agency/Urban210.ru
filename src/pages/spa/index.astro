@@ -37,13 +37,20 @@ const faq = [
   { q: 'Что взять с собой?', a: 'Полотенце, сланцы и шапочку для сауны.' },
   { q: 'Когда работает SPA-зона?', a: `В часы работы клуба: ${site.hours[0].days} ${site.hours[0].time}, ${site.hours[1].days} ${site.hours[1].time}.` },
 ];
+const guides = [
+  { href: '/blog/hammam-habarovsk/', label: 'Хаммам' },
+  { href: '/blog/pervyj-raz-v-saune/', label: 'Первый раз в сауне' },
+  { href: '/blog/sauna-posle-trenirovki/', label: 'Сауна после тренировки' },
+  { href: '/blog/sauna-zimoj-posle-moroza/', label: 'Сауна зимой' },
+  { href: '/blog/fitnes-s-saunoj-habarovsk/', label: 'Как совмещать с залом' },
+];
 ---
 <Layout
   title="Фитнес с сауной и хаммамом в Хабаровске"
   description={`Фитнес-клуб с сауной в Хабаровске: финская сауна, хаммам 40–50 °C и релакс-зона в Urban210. Входят в тариф «${all.name}» за ${rub(all.month)} в месяц вместе с залом.`}
 >
   <PageHero
-    title="Сауна и хаммам"
+    title="Сауна и хаммам в Хабаровске"
     lead={`Финская сауна, хаммам 40–50 °C и релакс-зона после тренировки. Без отдельной оплаты: всё входит в тариф «${all.name}».`}
     crumbs={[{ href: '/zones/', label: 'Зоны клуба' }, { href: '/spa/', label: 'Сауна и хаммам' }]}
     org
@@ -108,6 +115,14 @@ const faq = [
         </a>
       ))}
     </div>
+  </section>
+
+  <section class="f5-sec" aria-labelledby="guides-t">
+    <div class="f5-head">
+      <h2 id="guides-t">Подробнее о сауне и хаммаме</h2>
+      <p>Правила, время захода и ошибки новичков.</p>
+    </div>
+    <ul class="f5-chips f5-chips-links">{guides.map((g) => <li><a href={g.href}>{g.label}</a></li>)}</ul>
   </section>
 
   <Faq items={faq} title="Вопросы о сауне и хаммаме" />

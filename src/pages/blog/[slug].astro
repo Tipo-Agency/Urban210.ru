@@ -8,6 +8,7 @@ import PostCard from '../../components/PostCard.astro';
 import Faq from '../../components/Faq.astro';
 import Final from '../../components/Final.astro';
 import Cta from '../../components/Cta.astro';
+import ServiceFacts from '../../components/ServiceFacts.astro';
 import { img } from '../../data/images';
 import { SITE_URL } from '../../data/site';
 import { plans, rub, term, fromPerDay } from '../../data/pricing';
@@ -40,7 +41,7 @@ const ld: Record<string, unknown>[] = [
     headline: post.data.title,
     description: post.data.description,
     datePublished: post.data.date.toISOString().slice(0, 10),
-    dateModified: post.data.date.toISOString().slice(0, 10),
+    dateModified: (post.data.updated ?? post.data.date).toISOString().slice(0, 10),
     image: `${SITE_URL}/og/blog-${post.id}.jpg`,
     mainEntityOfPage: url,
     inLanguage: 'ru',
@@ -76,6 +77,7 @@ const ld: Record<string, unknown>[] = [
           <Image src={img(post.data.image)} alt={`${post.data.title}: фото фитнес-клуба Urban210`} widths={[480, 828, 1280, 1600]} sizes="(min-width: 1440px) 1312px, 100vw" loading="eager" fetchpriority="high" format="webp" quality={55} />
         </div>
       </div>
+      {post.data.service && <ServiceFacts name={post.data.service.name} kind={post.data.service.kind} url={url} goal={post.data.service.name} />}
     </header>
 
     <div class="f5-sec f5-article post-article" style="padding-top:clamp(40px,5vw,72px)">

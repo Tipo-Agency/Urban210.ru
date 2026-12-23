@@ -1,0 +1,53 @@
+---
+// Полоса «цена, где, когда» под обложкой статьи о направлении клуба (поле service во frontmatter) и разметка Service с ценами.
+// Все цифры из pricing.ts и site.ts. SPA входит только в «Всё включено», групповые ещё и в абонементы на срок.
+import Icon from './Icon.astro';
+import Cta from './Cta.astro';
+import { site, SITE_URL } from '../data/site';
+import { plans, terms, rub as money, startFee, fromTerm } from '../data/pricing';
+interface Props { name: string; kind: 'group' | 'spa'; url: string; goal: string; block?: string }
+const { name, kind, url, goal, block = 'service_facts' } = Astro.props;
+const all = plans.find((p) => p.id === 'all')!;
+const shortest = terms.find((t) => t.price.fresh === fromTerm)!;
+// Цена не разрывается между строками
+const rub = (n: number) => money(n).replace(/\s/g, '\u00a0');
+const group = kind === 'group';
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: `${name} в Хабаровске`,
+  serviceType: name,
+  url,
+  provider: { '@id': SITE_URL + '/#club' },
+  areaServed: { '@type': 'City', name: site.city },
+  offers: [
+    { '@type': 'Offer', name: `${all.name}, 1 месяц`, price: all.month, priceCurrency: 'RUB', url: SITE_URL + '/price/' },
+    ...(group ? [{ '@type': 'Offer', name: shortest.name, price: shortest.price.fresh, priceCurrency: 'RUB', url: SITE_URL + '/price/' }] : []),
+  ],
+};
+---
+<section class="sf" aria-label={`${name}: цена, адрес и запись`}>
+  <ul class="f5-facts">
+    <li>
+      <span class="f5-p">₽</span>
+      <div>
+        <b>{rub(all.month)} в месяц</b>
+        <span>тариф «{all.name}», взнос {rub(startFee)}{group && <>. Или {shortest.name.toLowerCase()} за {rub(shortest.price.fresh)}</>}</span>
+      </div>
+    </li>
+    <li><Icon name="pin" /><div><b>{site.address.short}</b><span>{site.city}, {site.district}, бесплатная парковка</span></div></li>
+    <li><Icon name="clock" /><div><b>{site.hours[0].days} {site.hours[0].time}</b><span>{site.hours[1].days} {site.hours[1].time}{group && '. Расписание в приложении клуба'}</span></div></li>
+  </ul>
+  <div class="sf-btns">
+    <Cta goal={goal} block={block}>{group ? 'Записаться' : 'Оставить заявку'}</Cta>
+    <a class="f5-pill f5-pill-wht" href="/price/">Все цены</a>
+    <a class="f5-pill f5-pill-wht" href={group ? '/group/' : '/spa/'}>{group ? 'Все групповые' : 'SPA-зона клуба'}</a>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</section>
+
+<style>
+  .sf { margin-top: 10px; }
+  .sf .f5-p { flex: none; }
+  .sf-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>

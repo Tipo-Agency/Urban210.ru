@@ -9,7 +9,7 @@ export const faqGeneral: Faq[] = [
     a: `Приходите в клуб: администратор проведёт по залам и поможет выбрать карту, инструктор покажет тренажёры и технику. На тарифах «Полный день» и «Всё включено» пробная тренировка с тренером уже входит в подписку.`,
   },
   {
-    q: "Сколько стоит абонемент?",
+    q: "Сколько стоит абонемент в спортзал?",
     a: `Помесячно от ${rub(plans[0].month)}: дневная карта ${rub(plans[0].month)}, «Полный день» ${rub(plans[1].month)}, «Всё включено» ${rub(plans[2].month)}, при оформлении стартовый взнос ${rub(startFee)}. Абонементы на 3, 6 и 12 месяцев: от ${rub(Math.min(...terms.map((t) => t.price.fresh)))}, годовой безлимит ${rub(term("unlim12").price.fresh)}. Бывшим и действующим членам клуба дешевле.`,
   },
   {
@@ -40,6 +40,10 @@ export const faqGeneral: Faq[] = [
     q: "Можно ли заниматься с проблемами со здоровьем?",
     a: "Да, тренер подберёт программу с учётом ограничений. Перед началом советуем консультацию врача. Противопоказания: острые воспаления и тяжёлые заболевания сердца и сосудов.",
   },
+  {
+    q: "Где находится спортзал Urban210?",
+    a: `${site.city}, ${site.district}, ${site.address.street}. Клуб открыт ${site.hours.map((h) => `${h.days} ${h.time}`).join(", ")}.`,
+  },
 ];
 
 export const reasons = [
@@ -64,6 +68,19 @@ export const programs = [
   { group: "Танцевальные", items: ["Зумба", "Стрип"], text: "Кардио под музыку. Подходят тем, кому скучно на дорожке." },
   { group: "Мягкий фитнес", items: ["Пилатес", "Растяжка"], text: "Гибкость, глубокие мышцы, снятие напряжения после рабочего дня." },
 ];
+
+// Страницы направлений: ссылки с главной и /group/
+export const programPages: Record<string, string> = {
+  Body: "/blog/body-trenirovka/",
+  Pump: "/blog/pump-trenirovka/",
+  ABS: "/blog/abs-trenirovka/",
+  Кроссфит: "/blog/krossfit-habarovsk/",
+  TRX: "/blog/trx-trenirovki/",
+  Зумба: "/blog/zumba-habarovsk/",
+  Стрип: "/blog/strip-plastika-habarovsk/",
+  Пилатес: "/blog/pilates-habarovsk/",
+  Растяжка: "/blog/rastyazhka-habarovsk/",
+};
 
 export type Zone = { id: string; href: string; title: string; text: string; image: string | null };
 

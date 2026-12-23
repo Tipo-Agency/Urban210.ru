@@ -10,7 +10,7 @@ import { img } from '../../data/images';
 import { site } from '../../data/site';
 import { plans, perDay, rub, terms } from '../../data/pricing';
 const minTerm = Math.min(...terms.map((t) => t.price.fresh));
-import { programs } from '../../data/content';
+import { programs, programPages } from '../../data/content';
 
 const all = plans[2];
 const hall = site.facts.groupHall[0].toUpperCase() + site.facts.groupHall.slice(1);
@@ -37,11 +37,11 @@ const faq = [
 ];
 ---
 <Layout
-  title="Групповые тренировки в Хабаровске: пилатес, зумба, TRX"
+  title="Групповые тренировки в Хабаровске: направления и цены"
   description={`Групповые тренировки в Хабаровске: Body, Pump, ABS, кроссфит, TRX, зумба, пилатес, растяжка. Зал 150 м², входят в тариф «${all.name}» за ${rub(all.month)} в месяц.`}
 >
   <PageHero
-    title="Групповые тренировки"
+    title="Групповые тренировки в Хабаровске"
     lead={`${list.length} направлений от пилатеса до кроссфита. ${hall}, запись в приложении клуба, все занятия входят в тариф «${all.name}».`}
     crumbs={[{ href: '/zones/', label: 'Зоны клуба' }, { href: '/group/', label: 'Групповые тренировки' }]}
     image="/images/group.jpg"
@@ -55,13 +55,13 @@ const faq = [
   <section class="f5-sec" id="napravleniya" aria-labelledby="gr-dir-t">
     <div class="f5-head">
       <h2 id="gr-dir-t">Направления</h2>
-      <p>Четыре группы под разные цели: сила, выносливость, настроение и гибкость.</p>
+      <p>Четыре группы под разные цели: сила, выносливость, настроение и гибкость. Нажмите на направление, чтобы узнать, как проходит занятие.</p>
     </div>
     <div class="f5-grid f5-grid-4">
       {programs.map((p, i) => (
         <article class:list={['f5-card', i === 0 && 'is-org', i === 2 && 'is-cob']} data-rise>
           <h3>{p.group}</h3>
-          <ul class="z-chips">{p.items.map((it) => <li>{it}</li>)}</ul>
+          <ul class="z-chips">{p.items.map((it) => <li><a href={programPages[it]}>{it}</a></li>)}</ul>
           <p>{p.text}</p>
         </article>
       ))}
@@ -125,6 +125,9 @@ const faq = [
 <style>
   .z-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
   .z-chips li { padding: 6px 14px; border-radius: 999px; background: var(--bg); color: var(--ink); font-weight: 600; font-size: 0.92rem; }
+  .z-chips a { display: block; margin: -6px -14px; padding: 6px 14px; border-radius: 999px; color: inherit; transition: background-color 0.2s ease; }
+  .z-chips a:hover { background: var(--org); color: #fff; }
+  .is-org .z-chips a:hover { background: var(--ink); color: var(--bg); }
   .z-teaser { gap: 24px; padding: clamp(28px, 4vw, 56px); border-radius: var(--r-xl); }
   .z-teaser h2 { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.2rem); letter-spacing: -0.045em; line-height: 1; }
   .z-teaser p { margin-top: 14px; max-width: 56ch; font-size: 1.08rem; }

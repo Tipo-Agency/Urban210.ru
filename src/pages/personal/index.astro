@@ -25,11 +25,11 @@ const faq = [
 ];
 ---
 <Layout
-  title="Персональный тренер в Хабаровске"
-  description={`Персональный тренер в фитнес-клубе Urban210 в Хабаровске: программа под цель, техника, контроль прогресса. ${personal.pack} тренировок за ${rub(personal.price)}, Железнодорожный район.`}
+  title="Персональный фитнес-тренер в Хабаровске: цены"
+  description={`Персональные тренировки с фитнес-тренером в Хабаровске: программа под цель, техника, контроль прогресса. ${personal.pack} тренировок за ${rub(personal.price)}, Железнодорожный район.`}
 >
   <PageHero
-    title="Персональный тренер в Хабаровске"
+    title="Персональный фитнес-тренер в Хабаровске"
     lead="Тренер поставит технику, составит программу под вашу цель и будет следить за прогрессом. Подходит и новичкам, и тем, кто давно тренируется."
     crumbs={[{ href: '/personal/', label: 'Персональные тренировки' }]}
     image="/images/functional.jpg"
@@ -59,7 +59,7 @@ const faq = [
   <section class="f5-sec" aria-labelledby="pp-t">
     <div class="f5-split">
       <div class="f5-card is-cob ps-price">
-        <h2 id="pp-t">Цена</h2>
+        <h2 id="pp-t">Цена тренера</h2>
         <b>{rub(personal.price)}</b>
         <p>{personal.pack} персональных тренировок, {one} за одну.</p>
         <div><Cta variant="wht" goal="Персональные тренировки" block="personal_price">Записаться</Cta></div>

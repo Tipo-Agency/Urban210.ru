@@ -8,6 +8,10 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string().max(200),
     date: z.coerce.date(),
+    // Дата заметной правки: идёт в dateModified и lastmod
+    updated: z.coerce.date().optional(),
+    // Статья о направлении клуба: под обложкой появляется полоса с ценой, адресом и записью
+    service: z.object({ name: z.string(), kind: z.enum(['group', 'spa']) }).optional(),
     image: z.string().default('/images/zal.jpg'),
     category: z.string().default('Начинающим'),
     keywords: z.array(z.string()).default([]),

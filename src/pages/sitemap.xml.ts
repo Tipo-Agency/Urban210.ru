@@ -12,7 +12,7 @@ export async function GET() {
   const urls = [
     ...pages.map((p) => ({ loc: p, lastmod: BUILD })),
     ...promos.map((p) => ({ loc: `/promo/${p.slug}/`, lastmod: BUILD })),
-    ...posts.map((p) => ({ loc: `/blog/${p.id}/`, lastmod: p.data.date.toISOString().slice(0, 10) })),
+    ...posts.map((p) => ({ loc: `/blog/${p.id}/`, lastmod: (p.data.updated ?? p.data.date).toISOString().slice(0, 10) })),
   ];
   const body = urls.map((u) => `  <url><loc>${SITE_URL}${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`, { headers: { 'Content-Type': 'application/xml' } });

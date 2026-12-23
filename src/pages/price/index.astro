@@ -40,15 +40,27 @@ const faq = [
   { q: 'Можно ли оплатить частями?', a: `Если абонемент на год сразу выходит дорого, можно взять на 3 месяца за ${rub(term('unlim3').price.fresh)} или платить помесячно: от ${rub(day.month)} в месяц плюс стартовый взнос ${rub(startFee)}. Можно ли разбить на части оплату годовой карты, подскажет администратор при оформлении.` },
   { q: 'Чем дневная карта отличается от «Полного дня»?', a: `Дневная карта действует ${day.hours}. Это самый дешёвый вариант, если вы тренируетесь утром или днём. «Полный день» открывает клуб на всё время работы и включает пробную тренировку с тренером.` },
 ];
+const guides = [
+  { href: '/blog/abonement-v-sportzal-habarovsk/', label: 'Какой тариф выбрать' },
+  { href: '/blog/godovoj-abonement-ili-pomesyachno/', label: 'На год или помесячно' },
+  { href: '/blog/abonement-na-3-mesyaca/', label: 'На 3 месяца' },
+  { href: '/blog/abonement-na-polgoda/', label: 'На полгода' },
+  { href: '/blog/dnevnoj-abonement-v-trenazhernyj-zal/', label: 'Дневной' },
+  { href: '/blog/abonement-utro-vecher/', label: 'Утро-вечер' },
+  { href: '/blog/karta-vse-vklyucheno/', label: 'Всё включено' },
+  { href: '/blog/zamorozka-abonementa/', label: 'Заморозка' },
+  { href: '/blog/prodlenie-abonementa/', label: 'Продление' },
+  { href: '/blog/dogovor-s-fitnes-klubom/', label: 'Что проверить в договоре' },
+];
 ---
 <Layout
   image="/og/price.jpg"
-  title="Цены на абонементы в фитнес-клуб в Хабаровске"
-  description={`Абонементы в фитнес-клуб Urban210 в Хабаровске: от ${rub(day.month)} в месяц или от ${dayPrice} ₽ в день. Месячные карты, абонементы на 3, 6 и 12 месяцев, персональный тренер.`}
+  title="Абонемент в спортзал в Хабаровске: цены фитнес-клуба"
+  description={`Цены на абонементы в спортзал и фитнес-клуб Urban210 в Хабаровске: от ${rub(day.month)} в месяц или от ${dayPrice} ₽ в день. Карты на месяц, 3, 6 и 12 месяцев.`}
 >
   <PageHero
-    title="Цены на абонементы в фитнес-клуб"
-    lead={`Три месячные карты и абонементы на 3, 6 и 12 месяцев. На год выходит от ${dayPrice} ₽ в день.`}
+    title="Цены на абонементы в спортзал"
+    lead={`Фитнес-клуб Urban210 в Хабаровске: три месячные карты и абонементы на 3, 6 и 12 месяцев. На год выходит от ${dayPrice} ₽ в день.`}
     crumbs={[{ href: '/price/', label: 'Цены' }]}
     image="/images/reception.jpg"
     alt="Ресепшен фитнес-клуба Urban210"
@@ -127,6 +139,14 @@ const faq = [
   </section>
 
   <section class="f5-sec" aria-label="Приложение клуба"><AppBlock compact /></section>
+
+  <section class="f5-sec" aria-labelledby="guides-t">
+    <div class="f5-head">
+      <h2 id="guides-t">Как выбрать абонемент</h2>
+      <p>Коротко разобрали каждый срок и условия.</p>
+    </div>
+    <ul class="f5-chips f5-chips-links">{guides.map((g) => <li><a href={g.href}>{g.label}</a></li>)}</ul>
+  </section>
 
   <Faq items={faq} title="Вопросы о ценах" />
   <Final block="price_final" />
