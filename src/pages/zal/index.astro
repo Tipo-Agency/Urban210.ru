@@ -13,7 +13,6 @@ import { plans, perDay, rub, fromPerDay } from '../../data/pricing';
 
 const dayPrice = perDay(plans[0].month, 30);
 const minDay = fromPerDay;
-const area = site.facts.area[0].toUpperCase() + site.facts.area.slice(1);
 
 const zones = [
   { href: '/zones/free-weights/', title: 'Свободные веса', text: 'Гантели до 60 кг, штанги, скамьи, стойки для приседа и помосты.', image: '/images/free-weights.jpg', alt: 'Ряды гантелей на стойке', pos: '50% 60%' },
@@ -30,12 +29,12 @@ const faq = [
 ];
 ---
 <Layout
-  title="Тренажёрный зал в Хабаровске: Technogym и Matrix"
-  description={`Тренажёрный зал в Хабаровске: ${site.facts.area}, ${site.facts.machines} ${site.facts.brands}, гантели до 60 кг и штанги, кардиозона. Без очередей, от ${minDay}\u00a0₽ в день.`}
+  title={`Тренажёрный зал в Хабаровске: цены от ${rub(plans[0].month)} в месяц`}
+  description={`Спортзал в Железнодорожном районе Хабаровска: ${site.facts.area}, ${site.facts.machines} ${site.facts.brands}, гантели до 60 кг, кардиозона. Без очередей, от ${minDay}\u00a0₽ в день.`}
 >
   <PageHero
     title="Тренажёрный зал в Хабаровске"
-    lead={`${area}, ${site.facts.machines} ${site.facts.brands}, свободные веса и кардиозона. Безлимит от ${minDay}\u00a0₽ в день, по будням с 6:30 до 23:30.`}
+    lead={`Спортзал в Железнодорожном районе: ${site.facts.area}, ${site.facts.machines} ${site.facts.brands}, свободные веса и кардиозона. Безлимит от ${minDay}\u00a0₽ в день, по будням с 6:30 до 23:30.`}
     crumbs={[{ href: '/zones/', label: 'Зоны клуба' }, { href: '/zal/', label: 'Тренажёрный зал' }]}
     image="/images/zal.jpg"
     alt="Тренажёрный зал Urban210 с панорамными окнами"
@@ -91,7 +90,7 @@ const faq = [
     </div>
   </section>
 
-  <Plans block="zal" text={`Тренажёрный зал и кардиозона есть в любой карте: от ${minDay}\u00a0₽ в день. Групповые и сауна в тарифе «${plans[2].name}».`} />
+  <Plans block="zal" title="Абонементы в тренажёрный зал" text={`Тренажёрный зал и кардиозона есть в любой карте: от ${minDay}\u00a0₽ в день. Групповые и сауна в тарифе «${plans[2].name}».`} />
 
   <Faq items={faq} title="Вопросы о тренажёрном зале" />
 

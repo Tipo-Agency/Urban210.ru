@@ -68,6 +68,7 @@
   .f5-status i { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
   .f5-status.open i { background: #b6ffc8; box-shadow: 0 0 0 4px rgb(182 255 200 / 0.3); }
   .f5-hero h1 { margin-top: 22px; font-size: clamp(2.6rem, 1.4rem + 5vw, 5.6rem); line-height: 0.95; letter-spacing: -0.05em; max-width: 11ch; }
+  .f5-h1-kick { display: block; max-width: 22ch; margin-bottom: 0.8em; font-size: clamp(1.25rem, 1rem + 1.1vw, 1.9rem); line-height: 1.12; letter-spacing: -0.03em; }
   .f5-price-chip { display: inline-block; padding: 0.02em 0.22em 0.08em; margin-top: 0.06em; border-radius: 0.3em; background: var(--card); color: var(--org); transform: rotate(-3deg); }
   .f5-hero-lead { margin-top: 22px; font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.25rem); line-height: 1.5; max-width: 40ch; color: rgb(255 255 255 / 0.94); }
   .f5-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 30px; }
@@ -164,6 +165,7 @@
   .f5-group-txt { display: grid; gap: 14px; align-content: start; }
   .f5-group-txt p { color: rgb(255 255 255 / 0.85); max-width: 40ch; }
   .f5-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+  .f5-chips li a { display: block; margin: -9px -16px; padding: 9px 16px; color: inherit; }
   .f5-chips li { padding: 9px 16px; border-radius: 999px; background: rgb(255 255 255 / 0.13); font-weight: 600; font-size: 0.95rem; transition: background-color 0.2s ease, color 0.2s ease, transform 0.35s var(--lift); }
   .f5-chips li:nth-child(3n + 1) { background: var(--card); color: var(--ink); } /* синий текст на тёмной кнопке не читался */
   .f5-chips li:hover { transform: translateY(-3px) rotate(-3deg); background: var(--org); color: #fff; }
